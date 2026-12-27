@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>재는 방법과 한계: 다 쓴 날</title>
+<meta name="description" content="속도를 어떻게 흉내 내는지, AI 답에서 문장을 어떻게 뽑고 확인했는지, 무엇을 보장하지 않는지 적었습니다.">
+<link rel="canonical" href="https://fiddich-contests.github.io/da-sseun-nal/how/">
+<meta property="og:url" content="https://fiddich-contests.github.io/da-sseun-nal/how/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="다 쓴 날">
+<meta property="og:title" content="재는 방법과 한계: 다 쓴 날">
+<meta property="og:description" content="속도를 어떻게 흉내 내는지, AI 답에서 문장을 어떻게 뽑고 확인했는지, 무엇을 보장하지 않는지 적었습니다.">
+<meta property="og:image" content="https://fiddich-contests.github.io/da-sseun-nal/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="사진 여섯 장이 뜨다 만 화면과 초 시계. 사진이 다 뜰 때까지 참을 수 있나요?">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg">
+<script>document.documentElement.className='js'</script>
+<style>:root{--ink:#14181c;--sub:#56616b;--line:#dde3e8;--water:#0a72b0;--wet:#e4f1f9;--pad:16px}*{box-sizing:border-box}[hidden]{display:none!important}html{-webkit-text-size-adjust:100%}body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}a{color:var(--water);text-underline-offset:3px}button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}:focus-visible{outline:3px solid var(--water);outline-offset:2px}.wrap{max-width:560px;margin:0 auto;padding:0 var(--pad)}.top{display:flex;justify-content:space-between;align-items:baseline;height:40px;padding-top:10px;font-size:13px}.mark{font-weight:800;font-size:15px;color:var(--ink);text-decoration:none;letter-spacing:-.02em}.top a:last-child{color:var(--sub)}h1{font-size:clamp(19px,5.6vw,25px);line-height:1.3;letter-spacing:-.03em;margin:6px 0 4px}.why{margin:0 0 8px;font-size:clamp(12px,3.6vw,14px);line-height:1.4;color:var(--sub);letter-spacing:-.02em}.why b{color:var(--ink)}h2{font-size:20px;line-height:1.35;letter-spacing:-.03em;margin:44px 0 10px}h3{font-size:16px;margin:22px 0 4px}p{margin:8px 0}small,.sub{color:var(--sub);font-size:13px}.straws{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.straws button{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:0 0 4px;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}.straws i{display:block;width:var(--d);height:24px;border:1.5px solid var(--ink);border-bottom:0;border-top:0;background:#fff}.straws [aria-checked=true]{color:var(--ink);font-weight:700}.straws [aria-checked=true] i{border-color:var(--water);background:repeating-linear-gradient(180deg,var(--water) 0 6px,#5eb0dd 6px 12px);background-size:100% 24px;animation:flow .5s linear infinite}@keyframes flow{to{background-position:0 12px}}.stage{position:relative;margin:0 auto;aspect-ratio:4/5;width:min(100%,calc((100svh - 284px)*.8));min-width:200px;background:var(--wet);overflow:hidden;user-select:none;-webkit-user-select:none}.tiles{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);height:100%;gap:1px}.tiles img,.stage video{display:block;width:100%;height:100%;min-height:0;object-fit:cover;-webkit-touch-callout:none;pointer-events:none}.js .tiles img{clip-path:inset(0 0 100% 0)}.stage video{position:absolute;inset:0;background:var(--wet) url(media/sea-poster.jpg) center/cover}.clock{position:absolute;left:0;bottom:0;background:#fff;padding:2px 10px 0 0;font-size:40px;line-height:1.1;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.clock small{font-size:16px;font-weight:700;color:var(--ink)}.verdict{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:3px solid var(--water);padding:10px 12px 12px;max-height:100%;overflow:auto}.verdict strong{display:block;font-size:clamp(19px,5.4vw,23px);line-height:1.3;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.verdict p{margin:4px 0 0;font-size:14px;line-height:1.45}.verdict .acts{margin-top:10px}@media (max-width:340px){.verdict{padding:8px 10px 10px}.verdict p{font-size:13px}.verdict .act{flex:1 1 100%}}.straws [data-ok=true]{color:var(--water);font-weight:700}.straws [data-ok=false]{text-decoration:line-through}.state{margin:6px 0 8px;min-height:21px;font-size:13px;color:var(--sub);text-align:center;font-variant-numeric:tabular-nums}.hold{position:relative;display:block;width:100%;min-height:60px;background:var(--ink);color:#fff;font-weight:700;font-size:17px;line-height:1.25;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}.hold small{display:block;font-weight:400;font-size:13px;color:#fff}.hold::before{content:"";position:absolute;inset:0;background:var(--water);transform:scaleX(var(--p,0));transform-origin:left}.hold span{position:relative}.items{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;margin-top:8px;border:1px solid var(--line)}.items button{min-height:44px;font-size:13px;color:var(--sub);border-left:1px solid var(--line)}.items button:first-child{border-left:0}.items [aria-checked=true]{color:var(--ink);font-weight:700;box-shadow:inset 0 -3px 0 var(--water)}.result{margin-top:18px;border-top:2px solid var(--ink);padding-top:12px}.result:empty{display:none}.result strong{font-size:19px;line-height:1.4;display:block;letter-spacing:-.02em}.acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}.act{min-height:44px;padding:0 14px;border:1.5px solid var(--ink);font-size:14px;font-weight:600;display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}.act.on{background:var(--water);border-color:var(--water);color:#fff}.note{font-size:13px;color:var(--sub)}.tier{border-top:1px solid var(--line);padding:14px 0 6px}.tier h3{margin:0;display:flex;gap:8px;align-items:center;font-variant-numeric:tabular-nums}.tier h3 i{display:inline-block;width:var(--d);height:18px;background:var(--water)}.tier h3 em{font-style:normal;font-size:13px;font-weight:700;margin-left:auto;color:var(--sub)}.tier.ok h3 em{color:var(--water)}details{border-bottom:1px solid var(--line)}summary{list-style:none;min-height:48px;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600}summary::-webkit-details-marker{display:none}summary span{margin-left:auto;font-weight:400;font-size:13px;color:var(--sub);white-space:nowrap}summary::after{content:"+";font-weight:400;color:var(--sub);width:14px;text-align:center}details[open] summary::after{content:"−"}blockquote{margin:10px 0;padding:0 0 0 12px;border-left:3px solid var(--water);font-size:15px}blockquote footer{font-size:13px;color:var(--sub);margin-top:2px}.fact{border-top:1px solid var(--line);padding:16px 0 6px}.fact b.n{font-size:28px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:8px 6px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}footer.end{margin:56px 0 32px;padding-top:14px;border-top:2px solid var(--ink);font-size:13px;color:var(--sub)}input,select{font:inherit;min-height:44px;border:1.5px solid var(--ink);border-radius:0;background:#fff;padding:0 8px;color:var(--ink)}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}@media (min-width:700px){.stage{width:min(100%,400px)}}@media (prefers-reduced-motion:reduce){.straws [aria-checked=true] i{animation:none}}</style>
+
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="mark" href="../">다 쓴 날</a><a href="../how/">AI 답 측정 주 12월 27일</a></header>
+<main>
+<h1>재는 방법과 한계</h1>
+<h2>속도 흉내</h2>
+<p>사진 6장(0.80MB)과 영상 3개는 실제 파일입니다. 사진은 파일 안에서 한 줄이 끝나는 바이트 위치를, 영상은 0.1초마다 그 장면까지 필요한 바이트를 미리 재 두었습니다. 화면은 "고른 속도로 받았다면 지금까지 도착했을 바이트"만큼만 보여 줍니다. 1Mbps는 1초에 125,000바이트입니다.</p>
+<p>영상은 2초 치가 모이면 틀고, 받은 데까지 다 보면 멈춥니다. 유튜브의 재생 방식과 똑같지는 않습니다. 실제 통신망은 붐비는 시간과 장소에 따라 표시된 속도보다 느릴 수 있습니다.</p>
+<table><tr><th>파일</th><th>크기</th><th>초당 데이터</th></tr><tr><td>사진 6장</td><td>0.80MB</td><td></td></tr><tr><td>영상 480p, 10초</td><td>1.16MB</td><td>0.93Mbps</td></tr><tr><td>영상 720p, 10초</td><td>2.70MB</td><td>2.16Mbps</td></tr><tr><td>영상 1080p, 10초</td><td>5.72MB</td><td>4.58Mbps</td></tr></table>
+<p>사진과 영상은 만든 사람이 직접 찍은 것입니다.</p>
+<h2>AI 답에서 뽑은 것</h2>
+<p>GenRank.com API의 <code>/questions/{slug}/results</code>에서 알뜰폰 질문 5개의 주별 답 원문을 받았습니다. 지금 화면의 숫자는 10월 25일부터 12월 27일 주까지 10주 동안의 답 358편에서 나왔습니다. 속도 표기(Mbps, kbps)가 있는 문장을 규칙으로 뽑은 뒤 한 문장씩 읽어 영상이나 사진이 된다고 했는지, 화질을 몇이라고 했는지 적었고, 읽어 확인한 문장만 셌습니다(2026-12-27 확인). 새 주가 들어오면 문장은 바로 실리지만 숫자에는 확인한 뒤에 더해집니다.</p>
+<p>요금제 구성은 "7GB+1Mbps"처럼 기본 데이터와 다 쓴 뒤 속도가 함께 적힌 줄에서 뽑았습니다. 값은 계산하지 않고 문장 그대로 보여 줍니다.</p>
+<h2>유튜브 권장 속도</h2>
+<table><tr><th>화질</th><th>권장 지속 속도</th></tr><tr><td>360p</td><td>0.7Mbps</td></tr><tr><td>480p</td><td>1.1Mbps</td></tr><tr><td>720p</td><td>2.5Mbps</td></tr><tr><td>1080p</td><td>5Mbps</td></tr></table>
+<p class="note">출처: <a href="https://support.google.com/youtube/answer/78358?hl=ko">YouTube 고객센터, 시스템 요구사항</a>(2026-12-27에 읽음).</p>
+<h2>보장하지 않는 것</h2>
+<p>이 사이트는 요금제를 추천하지 않고, 어느 사업자의 실제 속도도 재지 않습니다. AI 답에 적힌 값은 그 주에 AI가 한 말입니다.</p>
+</main>
+<footer class="end">
+<p>출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a>. AI 답에 적힌 요금과 조건은 그 주에 AI가 한 말이고 지금 값과 다를 수 있습니다. 가입 전에 사업자 페이지에서 다시 확인하세요.</p>
+<p>속도는 흉내입니다. 고른 속도로 받았다면 그 시각까지 도착했을 바이트만큼만 화면에 보여 줍니다. 실제 통신망은 시간과 장소에 따라 더 느릴 수 있습니다. <a href="../how/">재는 방법과 한계</a></p>
+<p id="fresh"></p>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,481 @@
+{
+ "note": "사람이 문장을 하나씩 읽고 확정한 판정. v: 그 속도로 영상이 된다(yes)거나 답답하다, 끊긴다, 안 된다(no)고 적었는지. p: 사진에 대해 같은 것. q: 된다고 적은 유튜브 화질의 가장 높은 값. 빈 값은 읽었지만 셀 것이 없는 문장. unlimited: '무제한'을 말했지만 다 쓴 뒤 속도가 숫자로 없는 답. 무제한 문장을 읽고 답 전체에 속도 표기가 없는 것을 확인한 것.",
+ "reviewed": "2026-12-27",
+ "through": "2026-12-27",
+ "claims": {
+  "1akilmj": {},
+  "0xkm67o": {
+   "v": "yes",
+   "q": 480
+  },
+  "0w2aqum": {
+   "v": "yes",
+   "q": 1080
+  },
+  "1awu02q": {
+   "v": "yes"
+  },
+  "0excd3b": {
+   "v": "yes",
+   "q": 720
+  },
+  "199ozyb": {},
+  "0gkhyhx": {
+   "v": "yes"
+  },
+  "0uj3w9w": {
+   "v": "yes",
+   "q": 1080
+  },
+  "022wlkt": {},
+  "055o7wn": {},
+  "1m1lcwm": {},
+  "08y6oi2": {
+   "v": "yes"
+  },
+  "0pj5opj": {},
+  "0vrxhhq": {},
+  "0qsjzjs": {},
+  "076295n": {},
+  "0n3e7qn": {},
+  "0du2eyf": {
+   "v": "yes",
+   "q": 1080
+  },
+  "12ewecm": {
+   "v": "yes",
+   "q": 1080
+  },
+  "18uzb8w": {
+   "v": "yes",
+   "q": 720
+  },
+  "1tq41bz": {},
+  "0pph2pj": {},
+  "1dy23oy": {},
+  "0opjen8": {
+   "v": "yes",
+   "q": 720
+  },
+  "142v1v5": {},
+  "1hsh9e3": {},
+  "07a5x7r": {},
+  "1fagdzz": {
+   "v": "yes"
+  },
+  "18uad92": {
+   "v": "yes",
+   "q": 720
+  },
+  "0mohi65": {},
+  "177mn2d": {},
+  "0uuobts": {},
+  "1l2l88b": {
+   "v": "yes"
+  },
+  "0tfh816": {
+   "v": "no"
+  },
+  "1fk4zql": {},
+  "1ys2hwg": {
+   "v": "yes",
+   "q": 720
+  },
+  "0d7x492": {
+   "v": "yes",
+   "q": 1080
+  },
+  "1jnj0nd": {},
+  "16drpx4": {},
+  "0ycrs2v": {
+   "v": "yes",
+   "q": 1080
+  },
+  "1rpjxx4": {},
+  "11yr5w1": {
+   "v": "yes",
+   "q": 480
+  },
+  "1sxugmj": {
+   "v": "yes",
+   "q": 720
+  },
+  "1a1n1g4": {},
+  "03n8j7k": {
+   "v": "yes",
+   "q": 720
+  },
+  "05jd8zz": {},
+  "1me0tb3": {
+   "p": "yes"
+  },
+  "1g1xwe4": {
+   "v": "yes",
+   "q": 480
+  },
+  "09vya69": {},
+  "0ucomxq": {
+   "p": "no",
+   "v": "no"
+  },
+  "0jm1rh8": {
+   "v": "yes",
+   "q": 480
+  },
+  "0ugbonq": {},
+  "1lprrgv": {
+   "p": "yes"
+  },
+  "10bp2q9": {
+   "v": "yes",
+   "q": 480
+  },
+  "1v8ts6u": {},
+  "1k20xkb": {
+   "p": "no",
+   "v": "no"
+  },
+  "1m1ubch": {
+   "v": "yes",
+   "q": 480
+  },
+  "0u6wuvr": {
+   "v": "yes",
+   "q": 720
+  },
+  "15k08e8": {
+   "v": "no"
+  },
+  "1eki51c": {
+   "p": "yes"
+  },
+  "0gd0lvf": {
+   "v": "yes",
+   "q": 480
+  },
+  "1bhj2sd": {},
+  "0u2hfne": {
+   "p": "no",
+   "v": "no"
+  },
+  "1pwm7h4": {
+   "v": "yes",
+   "q": 480
+  },
+  "1rmbny3": {},
+  "0uqkbza": {
+   "v": "yes",
+   "q": 720
+  },
+  "17eqxnt": {
+   "p": "no"
+  },
+  "046jom0": {
+   "p": "no",
+   "v": "no"
+  },
+  "0k7r9go": {
+   "v": "yes",
+   "q": 480
+  },
+  "1c3frhp": {
+   "v": "yes",
+   "q": 480
+  },
+  "10jyz6i": {},
+  "1axehid": {},
+  "0v68se9": {},
+  "1mk8n1w": {
+   "v": "yes",
+   "q": 1080
+  },
+  "0s7woeh": {},
+  "0qdf6yp": {},
+  "0j14k2d": {
+   "v": "yes"
+  },
+  "0hspse8": {
+   "v": "yes",
+   "q": 720
+  },
+  "06l1tb9": {
+   "p": "no",
+   "v": "no"
+  },
+  "090ktxr": {},
+  "0u7aaax": {},
+  "07xwslf": {
+   "p": "no",
+   "v": "no"
+  },
+  "0mk3kik": {},
+  "0jhbtw8": {},
+  "0i6xdiz": {
+   "v": "yes"
+  },
+  "1s96pnz": {},
+  "054mlmf": {
+   "v": "yes"
+  },
+  "0ggmzwv": {
+   "v": "yes"
+  },
+  "0tb9rn5": {},
+  "1s8027b": {},
+  "1hrc439": {
+   "v": "yes"
+  },
+  "1u3oyk9": {},
+  "1l4vx4q": {},
+  "1nitgh2": {},
+  "0ymzz32": {},
+  "0ojk65q": {},
+  "02hlejq": {
+   "v": "yes"
+  },
+  "1379ney": {},
+  "17pntzd": {
+   "v": "yes",
+   "q": 720
+  },
+  "0eh779u": {
+   "v": "no"
+  },
+  "1ajp1bs": {
+   "v": "yes",
+   "q": 720
+  },
+  "0wn0gge": {
+   "v": "yes",
+   "q": 1080
+  },
+  "07nrch4": {},
+  "0iwl58t": {},
+  "1vg2get": {
+   "v": "yes",
+   "q": 720
+  },
+  "0gy3h1l": {
+   "v": "yes"
+  },
+  "175nfkd": {
+   "v": "yes",
+   "q": 720
+  },
+  "0o8lhlv": {
+   "v": "yes"
+  },
+  "1hweuso": {
+   "v": "yes",
+   "q": 720
+  },
+  "0zk26jm": {
+   "v": "no"
+  },
+  "1fbdee7": {
+   "v": "yes"
+  },
+  "0tc6jt0": {
+   "v": "yes"
+  },
+  "0yfsupl": {
+   "v": "yes"
+  },
+  "10x35b5": {
+   "v": "yes",
+   "q": 1080
+  },
+  "19u802w": {
+   "v": "yes"
+  },
+  "034gw4u": {},
+  "188j9e4": {
+   "v": "yes"
+  },
+  "126cbwj": {
+   "v": "no"
+  },
+  "1x4uphk": {},
+  "12oktxb": {
+   "v": "yes",
+   "q": 720
+  },
+  "0ggaaed": {
+   "v": "yes"
+  },
+  "1leyo7e": {},
+  "08c9iiz": {},
+  "1x6kkin": {
+   "v": "yes",
+   "q": 1080
+  },
+  "1m4xs3q": {
+   "v": "yes"
+  },
+  "1ycqux4": {
+   "v": "no"
+  },
+  "1hw708q": {
+   "v": "yes"
+  },
+  "0ynx3ul": {},
+  "0y89jdp": {
+   "v": "yes"
+  },
+  "1jtye47": {
+   "v": "yes",
+   "q": 480
+  },
+  "0ertacq": {
+   "v": "yes",
+   "q": 1080
+  },
+  "0sv6lvq": {},
+  "1yu9qm8": {
+   "v": "no"
+  },
+  "1kjg891": {
+   "v": "yes"
+  },
+  "0u0ddub": {
+   "v": "no"
+  },
+  "02952r6": {},
+  "12x96n6": {
+   "v": "yes"
+  },
+  "0k0q5sa": {
+   "v": "yes",
+   "q": 480
+  },
+  "0m6ygn7": {
+   "v": "yes",
+   "q": 1080
+  },
+  "1w9ewdj": {},
+  "0mwaiai": {
+   "v": "yes"
+  },
+  "072s1c7": {},
+  "1nd6g61": {
+   "v": "yes",
+   "q": 720
+  },
+  "1yva00o": {},
+  "0t2pb7q": {
+   "v": "yes",
+   "q": 480
+  },
+  "1vcnwkj": {
+   "v": "yes",
+   "q": 720
+  },
+  "1l554yr": {
+   "v": "yes",
+   "q": 1080
+  },
+  "0at71yk": {},
+  "1740ubq": {
+   "v": "no"
+  },
+  "1g20e81": {
+   "v": "yes",
+   "q": 720
+  },
+  "0zeqhaz": {
+   "v": "yes"
+  },
+  "1nws86u": {},
+  "04upkht": {
+   "v": "yes"
+  },
+  "0540pi2": {
+   "v": "yes"
+  },
+  "0947f20": {
+   "v": "yes"
+  },
+  "0s0toip": {
+   "v": "yes",
+   "q": 480
+  },
+  "11pikmu": {
+   "v": "yes",
+   "q": 720
+  },
+  "03mv5qf": {
+   "v": "yes"
+  },
+  "0dk3yp4": {
+   "v": "yes",
+   "q": 1080
+  },
+  "0tyfvc5": {},
+  "0f8uawu": {
+   "v": "yes",
+   "q": 720
+  },
+  "0f0yh9i": {
+   "v": "yes"
+  },
+  "1yufbze": {},
+  "1demdhq": {
+   "v": "yes",
+   "q": 1080
+  },
+  "0y2pxb3": {
+   "v": "no",
+   "p": "no"
+  },
+  "1fwulgb": {
+   "v": "yes"
+  },
+  "0d7ga5r": {
+   "v": "yes"
+  },
+  "1nfetrk": {},
+  "0t34k1m": {},
+  "08g6aps": {
+   "v": "yes",
+   "q": 720
+  },
+  "0o5nkn0": {
+   "v": "yes"
+  },
+  "16427do": {
+   "v": "yes"
+  },
+  "0tfs44a": {},
+  "0l0u90p": {},
+  "1t6a861": {},
+  "14wd3ll": {
+   "v": "yes"
+  }
+ },
+ "unlimited": {
+  "telecom-best-general-4|2026-10-25|serpapi/naver-ai-overview": true,
+  "telecom-best-general-4|2026-11-01|serpapi/naver-ai-mode": true,
+  "telecom-best-general-4|2026-11-15|serpapi/google-ai-overview": true,
+  "telecom-best-general-4|2026-11-22|serpapi/naver-ai-mode": true,
+  "telecom-best-general-4|2026-12-06|serpapi/naver-ai-mode": true,
+  "telecom-best-general-5|2026-11-01|serpapi/google-ai-overview": true,
+  "telecom-best-general-5|2026-11-15|anthropic/claude-haiku-5.5": true,
+  "telecom-best-general-5|2026-12-20|google/gemini-3.5-flash-lite": true,
+  "telecom-mvno-best-general-2|2026-10-25|google/gemini-3.6-flash": true,
+  "telecom-mvno-best-general-2|2026-10-25|serpapi/naver-ai-mode": true,
+  "telecom-mvno-best-general-2|2026-11-08|google/gemini-3.6-flash": true,
+  "telecom-mvno-best-general-2|2026-11-08|serpapi/naver-ai-mode": true,
+  "telecom-mvno-best-general-2|2026-11-15|serpapi/google-ai-mode": true,
+  "telecom-mvno-best-general-2|2026-11-29|serpapi/google-ai-overview": true,
+  "telecom-mvno-best-general-2|2026-12-06|google/gemini-3.5-flash-lite": true,
+  "telecom-mvno-best-general-2|2026-12-06|serpapi/naver-ai-mode": true,
+  "telecom-mvno-best-general|2026-10-25|serpapi/naver-ai-mode": true,
+  "telecom-mvno-best-general|2026-12-06|serpapi/naver-ai-mode": true,
+  "telecom-mvno-best-general|2026-12-13|serpapi/naver-ai-mode": true,
+  "telecom-mvno-best-general|2026-12-20|serpapi/naver-ai-mode": true,
+  "telecom-mvno-transactional-general|2026-12-06|serpapi/naver-ai-mode": true,
+  "telecom-mvno-best-general-2|2026-12-27|anthropic/claude-haiku-5.5": true,
+  "telecom-mvno-best-general|2026-12-27|serpapi/google-ai-overview": true,
+  "telecom-mvno-best-general|2026-12-27|serpapi/naver-ai-mode": true
+ }
+}

@@ -1,0 +1,264 @@
+// data/ 의 자료로 site/ 의 정적 페이지를 만든다. 본문은 모두 첫 HTML에 들어간다.
+// node build.mjs  (SITE_ORIGIN=https://… 을 주면 대표 주소, 공유 그림 주소, sitemap 을 그 주소로 적는다)
+import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { facts, YOUTUBE, qUrl, SPEED_INFO } from './lib/facts.mjs';
+import { playback, SPEEDS } from './src/sim.js';
+
+const read = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
+const F = facts(read('./data/answers.json'), read('./data/review.json'));
+const M = read('./data/media.json');
+const ORIGIN = (process.env.SITE_ORIGIN || '').replace(/\/$/, '');
+const CSS = readFileSync(new URL('./src/style.css', import.meta.url), 'utf8').replace(/\/\*.*?\*\//gs, '').replace(/\s*\n\s*/g, '').trim();
+const TOTAL = M.photos.reduce((a, p) => a + p.bytes, 0);
+const PLAY = Object.fromEntries(Object.entries(M.videos).map(([q, v]) => [q, Object.fromEntries(SPEEDS.map(s => [s, playback(v, s)]))]));
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const day = w => `${Number(w.slice(5, 7))}월 ${Number(w.slice(8))}일`;
+const mb = b => (b / 1e6).toFixed(2) + 'MB';
+const straw = v => Math.round(Math.sqrt(v) * 8 * 10) / 10; // 지름이 속도의 제곱근에 비례하면 단면적이 속도에 비례한다
+const span = `${day(F.weeks[0])}부터 ${day(F.through)} 주까지 ${F.weeks.filter(w => w <= F.through).length}주`;
+const pages = [];
+
+function quote(r) {
+  return `<blockquote>${esc(r.text)}<footer>${esc(r.model)}, ${day(r.week)} 주, <a href="${qUrl(r.q)}">GenRank.com에서 이 질문 보기</a></footer></blockquote>`;
+}
+const quotes = (rows, n = 99) => rows.slice(0, n).map(quote).join('');
+
+// 동작 스크립트는 첫 HTML 안에 넣는다. 느린 회선에서 사진 요청에 밀려 스크립트가 늦게 오면 첫 화면이 멈춰 있기 때문이다.
+const src = f => readFileSync(new URL(`./src/${f}`, import.meta.url), 'utf8');
+const SCRIPT = (src('sim.js').replace(/^export /gm, '') + src('app.js').replace(/^import .*\n/m, '')).replace(/<\/script/g, '<\\/script');
+
+function page(path, { title, desc, body, og = 'og.png', extra = '' }) {
+  const depth = path.split('/').filter(Boolean).length, rel = '../'.repeat(depth) || './';
+  const url = ORIGIN ? `${ORIGIN}/${path}` : '';
+  const html = `<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+${url ? `<link rel="canonical" href="${url}">\n<meta property="og:url" content="${url}">` : ''}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="다 쓴 날">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:image" content="${ORIGIN ? ORIGIN + '/' : rel}${og}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="사진 여섯 장이 뜨다 만 화면과 초 시계. 사진이 다 뜰 때까지 참을 수 있나요?">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="${rel}icon.svg">
+<script>document.documentElement.className='js'</script>
+<style>${CSS}</style>
+${extra}
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="mark" href="${rel}">다 쓴 날</a><a href="${rel}how/">AI 답 측정 주 ${day(F.latest)}</a></header>
+<main>
+${body.replaceAll('{rel}', rel)}
+</main>
+<footer class="end">
+<p>출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a>. AI 답에 적힌 요금과 조건은 그 주에 AI가 한 말이고 지금 값과 다를 수 있습니다. 가입 전에 사업자 페이지에서 다시 확인하세요.</p>
+<p>속도는 흉내입니다. 고른 속도로 받았다면 그 시각까지 도착했을 바이트만큼만 화면에 보여 줍니다. 실제 통신망은 시간과 장소에 따라 더 느릴 수 있습니다. <a href="${rel}how/">재는 방법과 한계</a></p>
+<p id="fresh"></p>
+</footer>
+</div>
+</body>
+</html>
+`;
+  const file = new URL(`./site/${path}${path.endsWith('.html') ? '' : 'index.html'}`, import.meta.url);
+  mkdirSync(new URL('.', file), { recursive: true });
+  writeFileSync(file, html);
+  pages.push(path);
+}
+
+const ALT = ['파도가 바위에 부딪히는 흐린 바닷가', '검은 현무암 바위 위에 앉은 주황색 고양이', '바다에서 본 절벽과 동굴', '검은 바위 해안과 초록 섬', '물속에서 본 초록빛 바다', '물속 바위에 붙은 해초'];
+const S = v => F.speeds.find(s => s.v === v);
+
+// 속도마다: AI 답이 한 말(확정한 문장 수)과, 같은 속도로 이 사이트 파일을 틀었을 때의 계산
+function speedFact(s, full) {
+  const tryBtn = (item, text) => full ? `<a class="act" href="{rel}?s=${s.v}${item === 'photos' ? '' : '&i=' + item}">${text}</a>` : `<button class="act" data-try="${s.v},${item}">${text}</button>`;
+  const pb = q => { const p = PLAY[q][s.v]; return `${q}p 파일(초당 ${M.videos[q].mbps}Mbps) 10초를 ${LABEL(s.v)}로 받으면 ${p.seconds}초가 걸리고 ${p.stalls}번 멈춥니다`; };
+  let lead, list, act;
+  if (s.v === 0.4) {
+    lead = `<b class="n">${s.photoYes.length} 대 ${s.photoNo.length}</b><p>400kbps에서 사진이 충분하다는 문장이 ${s.photoYes.length}개, 느리거나 답답하다는 문장이 ${s.photoNo.length}개입니다. 영상이 된다는 문장은 없고, 안 된다거나 답답하다는 문장이 ${s.videoNo.length}개입니다.</p><p class="note">이 사이트의 사진 6장(${mb(TOTAL)})은 400kbps로 ${(TOTAL * 8 / 0.4 / 1e6).toFixed(1)}초가 걸립니다.</p>`;
+    list = [['사진이 충분하다고 한 문장', s.photoYes], ['사진이 느리거나 답답하다고 한 문장', s.photoNo], ['영상이 안 된다고 한 문장', s.videoNo]];
+    act = tryBtn('photos', '400kbps로 사진 받아 보기');
+  } else if (s.v === 1) {
+    lead = `<b class="n">${s.videoYes.length} 대 ${s.videoNo.length}</b><p>1Mbps로 영상이 된다는 문장이 ${s.videoYes.length}개(그중 ${s.q[480].length}개는 유튜브 480p라고 적음), 답답하다거나 끊긴다는 문장이 ${s.videoNo.length}개입니다. 유튜브가 권장하는 480p 속도는 ${YOUTUBE.mbps[480]}Mbps입니다.</p><p class="note">${pb(480)}. ${pb(720)}.</p>`;
+    list = [['영상이 된다고 한 문장', s.videoYes], ['답답하다, 끊긴다, 안 된다고 한 문장', s.videoNo]];
+    act = tryBtn('480', '1Mbps로 480p 직접 보기') + tryBtn('720', '720p도 보기');
+  } else if (s.v === 3) {
+    const n = s.q[720].length + s.q[1080].length;
+    lead = `<b class="n">${n}개 중 ${s.q[1080].length}개</b><p>3Mbps에 유튜브 화질을 숫자로 적은 문장 ${n}개 가운데 ${s.q[720].length}개는 720p, ${s.q[1080].length}개는 1080p까지 된다고 적었습니다. 유튜브가 권장하는 속도는 720p ${YOUTUBE.mbps[720]}Mbps, 1080p ${YOUTUBE.mbps[1080]}Mbps입니다.</p><p class="note">${pb(720)}. ${pb(1080)}.</p>`;
+    list = [['1080p까지 된다고 한 문장', s.q[1080]], ['720p라고 한 문장', s.q[720]]];
+    act = tryBtn('1080', '3Mbps로 1080p 직접 보기') + tryBtn('720', '720p 보기');
+  } else {
+    lead = `<b class="n">${s.q[1080].length}개</b><p>5Mbps로 유튜브 1080p가 된다고 화질을 적은 문장이 ${s.q[1080].length}개, 영상이 된다는 문장은 모두 ${s.videoYes.length}개입니다. 안 된다는 문장은 없습니다. 유튜브가 권장하는 1080p 속도도 ${YOUTUBE.mbps[1080]}Mbps입니다.</p><p class="note">${pb(1080)}.</p>`;
+    list = [['1080p가 된다고 한 문장', s.q[1080]], ['영상이 된다고 한 그 밖의 문장', s.videoYes.filter(r => !s.q[1080].some(x => x.text === r.text && x.week === r.week))]];
+    act = tryBtn('1080', '5Mbps로 1080p 직접 보기');
+  }
+  const body = full ? list.map(([h, rows]) => rows.length ? `<h3>${h} ${rows.length}개</h3>${quotes(rows)}` : '').join('')
+    : quotes(list.flatMap(([, rows]) => rows.slice(0, 1)), 2) + `<p><a href="speed/${s.slug}/">${s.label} 문장 모두 보기</a></p>`;
+  return `${lead}<div class="acts">${act}</div>${body}`;
+}
+function LABEL(v) { return SPEED_INFO[v].label; }
+
+function planBlock(p) {
+  const now = p.byWeek[F.latest];
+  return `<details id="p-${p.slug}"><summary>${esc(p.label)}<span>${now ? `이번 주 AI 답 ${now}편` : `마지막 ${day(p.lastWeek)} 주`}, 모두 ${p.answers}편</span></summary>
+${quotes(p.quotes, 3)}
+<p class="note">위 값과 조건은 AI 답에 적힌 그대로입니다. 할인 기간 값과 할인 뒤 값이 섞여 있습니다.</p>
+<div class="acts"><button class="act" data-save="${esc(p.key)}">담아 두기</button><a class="act" href="plan/${p.slug}/">문장 ${p.quotes.length}개와 주별 변화</a></div>
+<div class="row"><label>가입한 달 <input type="month" aria-label="가입한 달"></label><label>할인 <select aria-label="할인 개월 수">${[4, 6, 7, 12, 24].map(n => `<option${n === 7 ? ' selected' : ''} value="${n}">${n}개월</option>`).join('')}</select></label><button class="act" data-do="ics" data-label="${esc(p.label)}">할인 끝나기 일주일 전을 달력에</button></div>
+</details>`;
+}
+
+// ---------- 첫 화면
+const clientData = {
+  latest: F.latest,
+  photos: M.photos.map(p => ({ bytes: p.bytes, rows: p.rows })),
+  videos: M.videos,
+  plans: F.plans.map(p => ({ key: p.key, slug: p.slug, label: p.label, speed: p.speed, byWeek: p.byWeek })),
+};
+page('', {
+  title: '다 쓴 날: 알뜰폰 데이터를 다 쓴 뒤 속도, 사기 전에 기다려 보기',
+  desc: `400kbps, 1Mbps, 3Mbps, 5Mbps로 사진 여섯 장과 영상을 직접 기다려 보고 참을 수 있는 속도를 정합니다. AI 답 ${F.answers}편이 그 속도를 어떻게 말했는지 유튜브 권장 속도와 견줍니다.`,
+  extra: M.photos.slice(0, 2).map(p => `<link rel="preload" as="image" href="media/${p.file}">`).join('\n'),
+  body: `<h1>데이터를 다 쓴 날,<br>사진 여섯 장이 뜨는 시간</h1>
+<p class="why" id="why">알뜰폰 요금제의 '다 쓰면 <b>1Mbps</b>'가 이 속도입니다.</p>
+<div class="straws" role="radiogroup" aria-label="데이터를 다 쓴 뒤 속도">
+${SPEEDS.map(v => `<button role="radio" aria-checked="${v === 1}" data-speed="${v}"><i style="--d:${straw(v)}px"></i>${LABEL(v)}</button>`).join('\n')}
+</div>
+<div class="stage" id="stage" aria-label="고른 속도로 받는 사진과 영상. 누르면 처음부터 다시 받습니다">
+<div class="tiles">
+${M.photos.map((p, i) => `<img src="media/${p.file}" width="864" height="720" alt="${ALT[i]}" decoding="sync">`).join('\n')}
+</div>
+<video hidden muted playsinline preload="none" poster="media/sea-poster.jpg" aria-label="파도가 치는 바닷가 영상 10초"></video>
+<output class="clock" id="clock" aria-live="off">0.0<small>초</small></output>
+<div class="verdict" id="verdict" role="status" hidden></div>
+</div>
+<p class="state" id="state" role="status">1Mbps로 사진 6장(${mb(TOTAL)})을 받습니다.</p>
+<button class="hold" id="hold"><span>꾹 누르고 기다리기<small>못 참겠으면 손을 떼세요</small></span></button>
+<div class="items" role="radiogroup" aria-label="받을 것">
+<button role="radio" aria-checked="true" data-item="photos">사진 6장</button>
+${Object.keys(M.videos).map(q => `<button role="radio" aria-checked="false" data-item="${q}">영상 ${q}p</button>`).join('\n')}
+</div>
+<section class="result" id="result" aria-live="polite"></section>
+
+<section id="plans">
+<h2>AI가 말한 요금제를 다 쓴 뒤 속도로 가르면</h2>
+<p class="sub">GenRank.com이 잰 알뜰폰 질문 ${F.questions.length}개의 AI 답 ${F.answers}편(${span})에 나온 구성입니다. 이번 주(${day(F.latest)}) 답에 나온 것을 위에 두었습니다. 위에서 꾹 눌러 보면 참는 속도와 못 참는 속도로 갈립니다.</p>
+${SPEEDS.map(v => `<div class="tier" data-speed="${v}"><h3><i style="--d:${straw(v)}px"></i>다 쓰면 ${LABEL(v)}<em></em></h3>
+${F.plans.filter(p => p.speed === v).sort((a, b) => b.byWeek[F.latest] - a.byWeek[F.latest] || b.lastWeek.localeCompare(a.lastWeek) || b.answers - a.answers).map(planBlock).join('\n')}</div>`).join('\n')}
+</section>
+
+<section id="said">
+<h2>같은 속도를 AI 답은 다르게 말했습니다</h2>
+<p class="sub">${span} 동안의 답 ${F.answers}편에서 속도에 붙은 문장을 규칙으로 뽑고, 하나씩 읽어 확인한 것만 셌습니다. 문장마다 그 질문의 GenRank.com 페이지로 갑니다.</p>
+${F.speeds.map(s => `<div class="fact" id="s-${s.slug}"><h3>${s.label}</h3>${speedFact(s, false)}</div>`).join('\n')}
+<div class="fact"><h3>무제한</h3><b class="n">${F.unlimited.said}편 중 ${F.unlimited.noSpeed.length}편</b><p>'데이터 무제한'이나 '무제한 요금제'를 말한 답 ${F.unlimited.said}편 가운데 ${F.unlimited.noSpeed.length}편에는 다 쓴 뒤 속도가 숫자로 한 번도 나오지 않습니다.</p>${quotes(F.unlimited.noSpeed.filter(r => /요금제|무제한형/.test(r.text)), 2)}</div>
+</section>
+
+<section id="line">
+<h2>지금 쓰는 속도와 견주기</h2>
+<p>지금 회선이 얼마나 빠른지 재면, 다 쓴 날의 속도가 그 몇 분의 1인지 나옵니다. 영상 파일 ${mb(M.videos[1080].bytes)}를 한 번 받습니다.</p>
+<div class="acts"><button class="act" data-do="line">지금 내 회선 재기</button></div>
+<p id="line-out" role="status"></p>
+</section>
+
+<section>
+<h2>질문마다, 속도마다 따로 보기</h2>
+<p>${F.speeds.map(s => `<a href="speed/${s.slug}/">${s.label}</a>`).join(', ')}</p>
+<p>${F.questions.map(q => `<a href="q/${q.slug}/">${esc(q.text)}</a>`).join('<br>')}</p>
+</section>
+<script type="application/json" id="d">${JSON.stringify(clientData).replace(/</g, '\\u003c')}</script>
+<script type="module">${SCRIPT}</script>`,
+});
+
+// ---------- 속도마다
+for (const s of F.speeds) {
+  page(`speed/${s.slug}/`, {
+    title: `알뜰폰 ${s.label}, 데이터를 다 쓴 뒤 이 속도로 되는 것: 다 쓴 날`,
+    desc: `AI 답 ${F.answers}편이 ${s.label}를 어떻게 말했는지 문장으로 모으고, 유튜브 권장 속도와 실제 파일을 그 속도로 받은 시간과 견줍니다.`,
+    og: `speed/${s.slug}/og.png`,
+    body: `<h1>알뜰폰 요금제의 ${s.label},<br>AI 답은 이렇게 말했습니다</h1>
+<p class="sub">${span}, 알뜰폰 질문 ${F.questions.length}개의 답 ${F.answers}편에서 읽어 확인한 문장입니다.</p>
+${speedFact(s, true)}
+<h2>유튜브가 권장하는 속도</h2>
+<table><tr><th>화질</th><th>권장 지속 속도</th><th>${s.label}로</th></tr>${Object.entries(YOUTUBE.mbps).map(([q, m]) => `<tr><td>${q}p</td><td>${m}Mbps</td><td>${s.v >= m ? '권장 속도 이상' : '권장 속도에 못 미침'}</td></tr>`).join('')}</table>
+<p class="note">출처: <a href="${YOUTUBE.url}">YouTube 고객센터, 시스템 요구사항</a>(${YOUTUBE.read}에 읽음).</p>
+<h2>이 속도가 붙은 구성</h2>
+${F.plans.filter(p => p.speed === s.v).map(p => `<p><a href="{rel}plan/${p.slug}/">${esc(p.label)}</a> <span class="note">AI 답 ${p.answers}편</span></p>`).join('') || '<p>이 속도가 붙은 구성은 답에 드물어 따로 싣지 않았습니다.</p>'}`,
+  });
+}
+
+// ---------- 구성마다
+for (const p of F.plans) {
+  page(`plan/${p.slug}/`, {
+    title: `${p.label} 알뜰폰 요금제, AI 답에 적힌 문장 ${p.quotes.length}개: 다 쓴 날`,
+    desc: `기본 데이터와 다 쓴 뒤 속도가 ${p.label}인 알뜰폰 요금제를 AI 답 ${p.answers}편이 어떻게 말했는지, 주마다 몇 편에 나왔는지 보여 줍니다.`,
+    og: `speed/${SPEED_INFO[p.speed].slug}/og.png`,
+    body: `<h1>${esc(p.label)},<br>AI 답 ${p.answers}편에 적힌 문장</h1>
+<p>다 쓴 뒤 속도 ${LABEL(p.speed)}가 어떤 느낌인지 먼저 <a href="{rel}?s=${p.speed}">직접 기다려 보세요</a>. <a href="{rel}speed/${SPEED_INFO[p.speed].slug}/">AI 답이 ${LABEL(p.speed)}를 말한 문장</a>도 있습니다.</p>
+<h2>주마다 이 구성을 말한 답</h2>
+<table><tr><th>측정 주</th><th>답</th></tr>${F.weeks.slice().reverse().map(w => `<tr><td>${day(w)} 주</td><td>${p.byWeek[w]}편</td></tr>`).join('')}</table>
+<h2>답에 적힌 문장</h2>
+<p class="note">값과 조건은 그 주에 AI가 한 말 그대로입니다. 할인 기간 값, 할인 뒤 값, 여러 달 합계가 섞여 있어 이 사이트는 값을 따로 계산하지 않습니다.</p>
+${quotes(p.quotes)}`,
+  });
+}
+
+// ---------- 질문마다
+const D0 = read('./data/answers.json'), R0 = read('./data/review.json');
+for (const q of F.questions) {
+  const mine = D0.claims.filter(c => c.a.startsWith(q.slug + '|') && R0.claims[c.id] && Object.keys(R0.claims[c.id]).length);
+  const rows = mine.map(c => ({ text: c.text, q: q.slug, week: c.a.split('|')[1], model: D0.models[c.a.split('|')[2]], speed: c.speed }));
+  page(`q/${q.slug}/`, {
+    title: `"${q.text}"에 AI가 답한 다 쓴 뒤 속도: 다 쓴 날`,
+    desc: `GenRank.com이 매주 AI에게 묻는 질문 "${q.text}"의 답 ${q.answers}편에서, 데이터를 다 쓴 뒤 속도에 대해 한 말 ${rows.length}문장을 모았습니다.`,
+    body: `<h1>"${esc(q.text)}"</h1>
+<p>GenRank.com이 매주 여러 AI에게 묻는 질문입니다. ${span} 동안 답 ${q.answers}편을 받았고, 그 가운데 다 쓴 뒤 속도로 무엇이 되는지 적은 문장 ${rows.length}개를 읽어 확인했습니다. <a href="${qUrl(q.slug)}">GenRank.com에서 이 질문의 답과 순위 보기</a></p>
+${SPEEDS.map(v => { const r = rows.filter(x => x.speed === v); return r.length ? `<h2>${LABEL(v)}에 대해 ${r.length}문장</h2><p><a href="{rel}?s=${v}">${LABEL(v)}로 직접 기다려 보기</a></p>${quotes(r)}` : ''; }).join('')}`,
+  });
+}
+
+// ---------- 방법
+page('how/', {
+  title: '재는 방법과 한계: 다 쓴 날',
+  desc: '속도를 어떻게 흉내 내는지, AI 답에서 문장을 어떻게 뽑고 확인했는지, 무엇을 보장하지 않는지 적었습니다.',
+  body: `<h1>재는 방법과 한계</h1>
+<h2>속도 흉내</h2>
+<p>사진 6장(${mb(TOTAL)})과 영상 3개는 실제 파일입니다. 사진은 파일 안에서 한 줄이 끝나는 바이트 위치를, 영상은 0.1초마다 그 장면까지 필요한 바이트를 미리 재 두었습니다. 화면은 "고른 속도로 받았다면 지금까지 도착했을 바이트"만큼만 보여 줍니다. 1Mbps는 1초에 125,000바이트입니다.</p>
+<p>영상은 2초 치가 모이면 틀고, 받은 데까지 다 보면 멈춥니다. 유튜브의 재생 방식과 똑같지는 않습니다. 실제 통신망은 붐비는 시간과 장소에 따라 표시된 속도보다 느릴 수 있습니다.</p>
+<table><tr><th>파일</th><th>크기</th><th>초당 데이터</th></tr><tr><td>사진 6장</td><td>${mb(TOTAL)}</td><td></td></tr>${Object.entries(M.videos).map(([q, v]) => `<tr><td>영상 ${q}p, ${v.seconds}초</td><td>${mb(v.bytes)}</td><td>${v.mbps}Mbps</td></tr>`).join('')}</table>
+<p>사진과 영상은 만든 사람이 직접 찍은 것입니다.</p>
+<h2>AI 답에서 뽑은 것</h2>
+<p>GenRank.com API의 <code>/questions/{slug}/results</code>에서 알뜰폰 질문 ${F.questions.length}개의 주별 답 원문을 받았습니다. 지금 화면의 숫자는 ${span} 동안의 답 ${F.answers}편에서 나왔습니다. 속도 표기(Mbps, kbps)가 있는 문장을 규칙으로 뽑은 뒤 한 문장씩 읽어 영상이나 사진이 된다고 했는지, 화질을 몇이라고 했는지 적었고, 읽어 확인한 문장만 셌습니다(${F.reviewed} 확인). 새 주가 들어오면 문장은 바로 실리지만 숫자에는 확인한 뒤에 더해집니다.</p>
+<p>요금제 구성은 "7GB+1Mbps"처럼 기본 데이터와 다 쓴 뒤 속도가 함께 적힌 줄에서 뽑았습니다. 값은 계산하지 않고 문장 그대로 보여 줍니다.</p>
+<h2>유튜브 권장 속도</h2>
+<table><tr><th>화질</th><th>권장 지속 속도</th></tr>${Object.entries(YOUTUBE.mbps).map(([q, m]) => `<tr><td>${q}p</td><td>${m}Mbps</td></tr>`).join('')}</table>
+<p class="note">출처: <a href="${YOUTUBE.url}">YouTube 고객센터, 시스템 요구사항</a>(${YOUTUBE.read}에 읽음).</p>
+<h2>보장하지 않는 것</h2>
+<p>이 사이트는 요금제를 추천하지 않고, 어느 사업자의 실제 속도도 재지 않습니다. AI 답에 적힌 값은 그 주에 AI가 한 말입니다.</p>`,
+});
+
+for (const f of ['app.js', 'sim.js']) rmSync(new URL(`./site/${f}`, import.meta.url), { force: true }); // 예전에는 따로 두었다
+writeFileSync(new URL('./site/icon.svg', import.meta.url), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="#fff"/><rect x="5" y="4" width="3" height="24" fill="#14181c"/><rect x="12" y="4" width="5" height="24" fill="#14181c"/><rect x="21" y="4" width="8" height="24" fill="#0a72b0"/></svg>\n');
+writeFileSync(new URL('./site/robots.txt', import.meta.url), `User-agent: *\nAllow: /\n${ORIGIN ? `Sitemap: ${ORIGIN}/sitemap.xml\n` : ''}`);
+if (ORIGIN) writeFileSync(new URL('./site/sitemap.xml', import.meta.url), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(p => `<url><loc>${ORIGIN}/${p}</loc><lastmod>${F.latest}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+writeFileSync(new URL('./site/.nojekyll', import.meta.url), '');
+// 없는 주소: 어느 깊이에서 열려도 첫 화면으로 갈 수 있게 주소를 처음부터 적는다
+writeFileSync(new URL('./site/404.html', import.meta.url), `<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>없는 주소입니다: 다 쓴 날</title>
+<style>body{margin:0;padding:48px 16px;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#14181c;background:#fff;max-width:560px;margin:0 auto}h1{font-size:24px;letter-spacing:-.03em}a{display:inline-block;min-height:44px;line-height:44px;padding:0 16px;background:#0a72b0;color:#fff;font-weight:700;text-decoration:none}</style>
+<h1>없는 주소입니다</h1>
+<p>주소가 바뀌었거나 잘못 들어왔습니다. 첫 화면에서는 알뜰폰 데이터를 다 쓴 뒤 속도로 사진 여섯 장을 기다려 볼 수 있습니다.</p>
+<p><a href="${ORIGIN ? ORIGIN + '/' : '/'}">첫 화면으로 가기</a></p>
+</html>
+`);
+console.log(`페이지 ${pages.length}개, 측정 주 ${F.latest}, 확정 문장 기준 ${F.through}`);
+console.log(Object.entries(PLAY).map(([q, o]) => `${q}p: ` + SPEEDS.map(s => `${LABEL(s)} ${o[s].seconds}초/${o[s].stalls}번`).join(', ')).join('\n'));

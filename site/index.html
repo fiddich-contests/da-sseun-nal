@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>다 쓴 날: 알뜰폰 데이터를 다 쓴 뒤 속도, 사기 전에 기다려 보기</title>
+<meta name="description" content="400kbps, 1Mbps, 3Mbps, 5Mbps로 사진 여섯 장과 영상을 직접 기다려 보고 참을 수 있는 속도를 정합니다. AI 답 358편이 그 속도를 어떻게 말했는지 유튜브 권장 속도와 견줍니다.">
+<link rel="canonical" href="https://fiddich-contests.github.io/da-sseun-nal/">
+<meta property="og:url" content="https://fiddich-contests.github.io/da-sseun-nal/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="다 쓴 날">
+<meta property="og:title" content="다 쓴 날: 알뜰폰 데이터를 다 쓴 뒤 속도, 사기 전에 기다려 보기">
+<meta property="og:description" content="400kbps, 1Mbps, 3Mbps, 5Mbps로 사진 여섯 장과 영상을 직접 기다려 보고 참을 수 있는 속도를 정합니다. AI 답 358편이 그 속도를 어떻게 말했는지 유튜브 권장 속도와 견줍니다.">
+<meta property="og:image" content="https://fiddich-contests.github.io/da-sseun-nal/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="사진 여섯 장이 뜨다 만 화면과 초 시계. 사진이 다 뜰 때까지 참을 수 있나요?">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="./icon.svg">
+<script>document.documentElement.className='js'</script>
+<style>:root{--ink:#14181c;--sub:#56616b;--line:#dde3e8;--water:#0a72b0;--wet:#e4f1f9;--pad:16px}*{box-sizing:border-box}[hidden]{display:none!important}html{-webkit-text-size-adjust:100%}body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}a{color:var(--water);text-underline-offset:3px}button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}:focus-visible{outline:3px solid var(--water);outline-offset:2px}.wrap{max-width:560px;margin:0 auto;padding:0 var(--pad)}.top{display:flex;justify-content:space-between;align-items:baseline;height:40px;padding-top:10px;font-size:13px}.mark{font-weight:800;font-size:15px;color:var(--ink);text-decoration:none;letter-spacing:-.02em}.top a:last-child{color:var(--sub)}h1{font-size:clamp(19px,5.6vw,25px);line-height:1.3;letter-spacing:-.03em;margin:6px 0 4px}.why{margin:0 0 8px;font-size:clamp(12px,3.6vw,14px);line-height:1.4;color:var(--sub);letter-spacing:-.02em}.why b{color:var(--ink)}h2{font-size:20px;line-height:1.35;letter-spacing:-.03em;margin:44px 0 10px}h3{font-size:16px;margin:22px 0 4px}p{margin:8px 0}small,.sub{color:var(--sub);font-size:13px}.straws{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.straws button{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:0 0 4px;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}.straws i{display:block;width:var(--d);height:24px;border:1.5px solid var(--ink);border-bottom:0;border-top:0;background:#fff}.straws [aria-checked=true]{color:var(--ink);font-weight:700}.straws [aria-checked=true] i{border-color:var(--water);background:repeating-linear-gradient(180deg,var(--water) 0 6px,#5eb0dd 6px 12px);background-size:100% 24px;animation:flow .5s linear infinite}@keyframes flow{to{background-position:0 12px}}.stage{position:relative;margin:0 auto;aspect-ratio:4/5;width:min(100%,calc((100svh - 284px)*.8));min-width:200px;background:var(--wet);overflow:hidden;user-select:none;-webkit-user-select:none}.tiles{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);height:100%;gap:1px}.tiles img,.stage video{display:block;width:100%;height:100%;min-height:0;object-fit:cover;-webkit-touch-callout:none;pointer-events:none}.js .tiles img{clip-path:inset(0 0 100% 0)}.stage video{position:absolute;inset:0;background:var(--wet) url(media/sea-poster.jpg) center/cover}.clock{position:absolute;left:0;bottom:0;background:#fff;padding:2px 10px 0 0;font-size:40px;line-height:1.1;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.clock small{font-size:16px;font-weight:700;color:var(--ink)}.verdict{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:3px solid var(--water);padding:10px 12px 12px;max-height:100%;overflow:auto}.verdict strong{display:block;font-size:clamp(19px,5.4vw,23px);line-height:1.3;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.verdict p{margin:4px 0 0;font-size:14px;line-height:1.45}.verdict .acts{margin-top:10px}@media (max-width:340px){.verdict{padding:8px 10px 10px}.verdict p{font-size:13px}.verdict .act{flex:1 1 100%}}.straws [data-ok=true]{color:var(--water);font-weight:700}.straws [data-ok=false]{text-decoration:line-through}.state{margin:6px 0 8px;min-height:21px;font-size:13px;color:var(--sub);text-align:center;font-variant-numeric:tabular-nums}.hold{position:relative;display:block;width:100%;min-height:60px;background:var(--ink);color:#fff;font-weight:700;font-size:17px;line-height:1.25;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}.hold small{display:block;font-weight:400;font-size:13px;color:#fff}.hold::before{content:"";position:absolute;inset:0;background:var(--water);transform:scaleX(var(--p,0));transform-origin:left}.hold span{position:relative}.items{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;margin-top:8px;border:1px solid var(--line)}.items button{min-height:44px;font-size:13px;color:var(--sub);border-left:1px solid var(--line)}.items button:first-child{border-left:0}.items [aria-checked=true]{color:var(--ink);font-weight:700;box-shadow:inset 0 -3px 0 var(--water)}.result{margin-top:18px;border-top:2px solid var(--ink);padding-top:12px}.result:empty{display:none}.result strong{font-size:19px;line-height:1.4;display:block;letter-spacing:-.02em}.acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}.act{min-height:44px;padding:0 14px;border:1.5px solid var(--ink);font-size:14px;font-weight:600;display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}.act.on{background:var(--water);border-color:var(--water);color:#fff}.note{font-size:13px;color:var(--sub)}.tier{border-top:1px solid var(--line);padding:14px 0 6px}.tier h3{margin:0;display:flex;gap:8px;align-items:center;font-variant-numeric:tabular-nums}.tier h3 i{display:inline-block;width:var(--d);height:18px;background:var(--water)}.tier h3 em{font-style:normal;font-size:13px;font-weight:700;margin-left:auto;color:var(--sub)}.tier.ok h3 em{color:var(--water)}details{border-bottom:1px solid var(--line)}summary{list-style:none;min-height:48px;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600}summary::-webkit-details-marker{display:none}summary span{margin-left:auto;font-weight:400;font-size:13px;color:var(--sub);white-space:nowrap}summary::after{content:"+";font-weight:400;color:var(--sub);width:14px;text-align:center}details[open] summary::after{content:"−"}blockquote{margin:10px 0;padding:0 0 0 12px;border-left:3px solid var(--water);font-size:15px}blockquote footer{font-size:13px;color:var(--sub);margin-top:2px}.fact{border-top:1px solid var(--line);padding:16px 0 6px}.fact b.n{font-size:28px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:8px 6px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}footer.end{margin:56px 0 32px;padding-top:14px;border-top:2px solid var(--ink);font-size:13px;color:var(--sub)}input,select{font:inherit;min-height:44px;border:1.5px solid var(--ink);border-radius:0;background:#fff;padding:0 8px;color:var(--ink)}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}@media (min-width:700px){.stage{width:min(100%,400px)}}@media (prefers-reduced-motion:reduce){.straws [aria-checked=true] i{animation:none}}</style>
+<link rel="preload" as="image" href="media/photo-1.jpg">
+<link rel="preload" as="image" href="media/photo-2.jpg">
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="mark" href="./">다 쓴 날</a><a href="./how/">AI 답 측정 주 12월 27일</a></header>
+<main>
+<h1>데이터를 다 쓴 날,<br>사진 여섯 장이 뜨는 시간</h1>
+<p class="why" id="why">알뜰폰 요금제의 '다 쓰면 <b>1Mbps</b>'가 이 속도입니다.</p>
+<div class="straws" role="radiogroup" aria-label="데이터를 다 쓴 뒤 속도">
+<button role="radio" aria-checked="false" data-speed="0.4"><i style="--d:5.1px"></i>400kbps</button>
+<button role="radio" aria-checked="true" data-speed="1"><i style="--d:8px"></i>1Mbps</button>
+<button role="radio" aria-checked="false" data-speed="3"><i style="--d:13.9px"></i>3Mbps</button>
+<button role="radio" aria-checked="false" data-speed="5"><i style="--d:17.9px"></i>5Mbps</button>
+</div>
+<div class="stage" id="stage" aria-label="고른 속도로 받는 사진과 영상. 누르면 처음부터 다시 받습니다">
+<div class="tiles">
+<img src="media/photo-1.jpg" width="864" height="720" alt="파도가 바위에 부딪히는 흐린 바닷가" decoding="sync">
+<img src="media/photo-2.jpg" width="864" height="720" alt="검은 현무암 바위 위에 앉은 주황색 고양이" decoding="sync">
+<img src="media/photo-3.jpg" width="864" height="720" alt="바다에서 본 절벽과 동굴" decoding="sync">
+<img src="media/photo-4.jpg" width="864" height="720" alt="검은 바위 해안과 초록 섬" decoding="sync">
+<img src="media/photo-5.jpg" width="864" height="720" alt="물속에서 본 초록빛 바다" decoding="sync">
+<img src="media/photo-6.jpg" width="864" height="720" alt="물속 바위에 붙은 해초" decoding="sync">
+</div>
+<video hidden muted playsinline preload="none" poster="media/sea-poster.jpg" aria-label="파도가 치는 바닷가 영상 10초"></video>
+<output class="clock" id="clock" aria-live="off">0.0<small>초</small></output>
+<div class="verdict" id="verdict" role="status" hidden></div>
+</div>
+<p class="state" id="state" role="status">1Mbps로 사진 6장(0.80MB)을 받습니다.</p>
+<button class="hold" id="hold"><span>꾹 누르고 기다리기<small>못 참겠으면 손을 떼세요</small></span></button>
+<div class="items" role="radiogroup" aria-label="받을 것">
+<button role="radio" aria-checked="true" data-item="photos">사진 6장</button>
+<button role="radio" aria-checked="false" data-item="480">영상 480p</button>
+<button role="radio" aria-checked="false" data-item="720">영상 720p</button>
+<button role="radio" aria-checked="false" data-item="1080">영상 1080p</button>
+</div>
+<section class="result" id="result" aria-live="polite"></section>
+
+<section id="plans">
+<h2>AI가 말한 요금제를 다 쓴 뒤 속도로 가르면</h2>
+<p class="sub">GenRank.com이 잰 알뜰폰 질문 5개의 AI 답 358편(10월 25일부터 12월 27일 주까지 10주)에 나온 구성입니다. 이번 주(12월 27일) 답에 나온 것을 위에 두었습니다. 위에서 꾹 눌러 보면 참는 속도와 못 참는 속도로 갈립니다.</p>
+<div class="tier" data-speed="0.4"><h3><i style="--d:5.1px"></i>다 쓰면 400kbps<em></em></h3>
+<details id="p-2gb-400kbps"><summary>2GB + 다 쓰면 400kbps<span>마지막 11월 29일 주, 모두 6편</span></summary>
+<blockquote>데이터 2GB + 소진 후 400Kbps<footer>Microsoft Copilot, 11월 29일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-best-general-5">GenRank.com에서 이 질문 보기</a></footer></blockquote><blockquote>카톡·검색 정도 — 티플러스 완전마음껏 시니어 2G+ 월 5,500원, 통화·문자 무제한, 데이터 2GB(소진 후 400Kbps) 1 . 카톡·사진·검색 충분. 단, 6개월 프로모션 확인 필요.<footer>Microsoft Copilot, 11월 22일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-best-general-5">GenRank.com에서 이 질문 보기</a></footer></blockquote><blockquote>시니어 안심 2GB+: 월 5,900원대 (데이터 2GB + 400Kbps, 통화/문자 기본)<footer>Google AI Mode, 11월 22일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-best-general-5">GenRank.com에서 이 질문 보기</a></footer></blockquote>
+<p class="note">위 값과 조건은 AI 답에 적힌 그대로입니다. 할인 기간 값과 할인 뒤 값이 섞여 있습니다.</p>
+<div class="acts"><button class="act" data-save="2GB+400kbps">담아 두기</button><a class="act" href="plan/2gb-400kbps/">문장 6개와 주별 변화</a></div>
+<div class="row"><label>가입한 달 <input type="month" aria-label="가입한 달"></label><label>할인 <select aria-label="할인 개월 수"><option value="4">4개월</option><option value="6">6개월</option><option selected value="7">7개월</option><option value="12">12개월</option><option value="24">24개월</option></select></label><button class="act" data-do="ics" data-label="2GB + 다 쓰면 400kbps">할인 끝나기 일주일 전을 달력에</button></div>
+</details></div>
+<div class="tier" data-speed="1"><h3><i style="--d:8px"></i>다 쓰면 1Mbps<em></em></h3>
+<details id="p-4_5gb-1mbps"><summary>4.5GB + 다 쓰면 1Mbps<span>마지막 12월 20일 주, 모두 7편</span></summary>
+<blockquote>월 10원, 500원 같은 요금제는 실제로는 4.5GB + 1Mbps 무제한 등 데이터 양이 적은 상품입니다. 가격만 보고 고르면 낭패를 볼 수 있습니다. 프로모션이 끝나면 가격이 크게 오르는 경우도 많습니다.<footer>Claude Haiku 5.5, 12월 20일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-mvno-transactional-general">GenRank.com에서 이 질문 보기</a></footer></blockquote><blockquote>프로모션으로는 6개월 프로모션 적용 시 월 10원, 4.5GB 이후 1Mbps 무제한 요금제도 있습니다.<footer>Claude Haiku 5.5, 12월 13일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-mvno-transactional-general">GenRank.com에서 이 질문 보기</a></footer></blockquote><blockquote>4.5GB + 1Mbps 무제한 → 월 8,900원 → 현재 가장 저렴한 무제한 요금제 중 하나<footer>Microsoft Copilot, 11월 29일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-mvno-transactional-general">GenRank.com에서 이 질문 보기</a></footer></blockquote>
+<p class="note">위 값과 조건은 AI 답에 적힌 그대로입니다. 할인 기간 값과 할인 뒤 값이 섞여 있습니다.</p>
+<div class="acts"><button class="act" data-save="4.5GB+1Mbps">담아 두기</button><a class="act" href="plan/4_5gb-1mbps/">문장 9개와 주별 변화</a></div>
+<div class="row"><label>가입한 달 <input type="month" aria-label="가입한 달"></label><label>할인 <select aria-label="할인 개월 수"><option value="4">4개월</option><option value="6">6개월</option><option selected value="7">7개월</option><option value="12">12개월</option><option value="24">24개월</option></select></label><button class="act" data-do="ics" data-label="4.5GB + 다 쓰면 1Mbps">할인 끝나기 일주일 전을 달력에</button></div>
+</details>
+<details id="p-7gb-1mbps"><summary>7GB + 다 쓰면 1Mbps<span>마지막 12월 13일 주, 모두 26편</span></summary>
+<blockquote>이야기모바일 / 슈가모바일 / 아이즈모바일. 7GB+1Mbps 또는 15GB+3Mbps 같은 인기 데이터 무제한 요금제를 6~7개월간 파격적인 특가로 자주 선보이는 곳들입니다.<footer>Google AI Overviews, 12월 13일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-best-general-4">GenRank.com에서 이 질문 보기</a></footer></blockquote><blockquote>| KT | 실속 7GB | 7GB + 소진 후 1Mbps | 기본 제공 | 19,500원 |<footer>Naver AI Tab, 12월 13일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-best-general-4">GenRank.com에서 이 질문 보기</a></footer></blockquote><blockquote>| LG U+ | 실속 7GB | 7GB + 소진 후 1Mbps | 기본 제공 | 17,900원 |<footer>Naver AI Tab, 12월 13일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-best-general-4">GenRank.com에서 이 질문 보기</a></footer></blockquote>
+<p class="note">위 값과 조건은 AI 답에 적힌 그대로입니다. 할인 기간 값과 할인 뒤 값이 섞여 있습니다.</p>
+<div class="acts"><button class="act" data-save="7GB+1Mbps">담아 두기</button><a class="act" href="plan/7gb-1mbps/">문장 31개와 주별 변화</a></div>
+<div class="row"><label>가입한 달 <input type="month" aria-label="가입한 달"></label><label>할인 <select aria-label="할인 개월 수"><option value="4">4개월</option><option value="6">6개월</option><option selected value="7">7개월</option><option value="12">12개월</option><option value="24">24개월</option></select></label><button class="act" data-do="ics" data-label="7GB + 다 쓰면 1Mbps">할인 끝나기 일주일 전을 달력에</button></div>
+</details>
+<details id="p-4gb-1mbps"><summary>4GB + 다 쓰면 1Mbps<span>마지막 12월 6일 주, 모두 8편</span></summary>
+<blockquote>카톡·지도·간단한 웹 검색도 자주 함: 4GB에 소진 후 1Mbps인 요금제가 무난<footer>GPT-6 Luna, 12월 6일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-best-general-5">GenRank.com에서 이 질문 보기</a></footer></blockquote><blockquote>4GB + 소진 후 1Mbps 무제한<footer>Microsoft Copilot, 11월 29일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-best-general-5">GenRank.com에서 이 질문 보기</a></footer></blockquote><blockquote>데이터를 조금 더 쓰실 때: 리브모바일의 시니어 요금제 월 9천원(4GB+1Mbps), 1만3천100원(8GB+1Mbps)이 있습니다. 이 기사는 2025년 자료라 현재 가격과 다를 수 있습니다.<footer>Claude Haiku 5.5, 11월 22일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-best-general-5">GenRank.com에서 이 질문 보기</a></footer></blockquote>
+<p class="note">위 값과 조건은 AI 답에 적힌 그대로입니다. 할인 기간 값과 할인 뒤 값이 섞여 있습니다.</p>
+<div class="acts"><button class="act" data-save="4GB+1Mbps">담아 두기</button><a class="act" href="plan/4gb-1mbps/">문장 12개와 주별 변화</a></div>
+<div class="row"><label>가입한 달 <input type="month" aria-label="가입한 달"></label><label>할인 <select aria-label="할인 개월 수"><option value="4">4개월</option><option value="6">6개월</option><option selected value="7">7개월</option><option value="12">12개월</option><option value="24">24개월</option></select></label><button class="act" data-do="ics" data-label="4GB + 다 쓰면 1Mbps">할인 끝나기 일주일 전을 달력에</button></div>
+</details>
+<details id="p-8gb-1mbps"><summary>8GB + 다 쓰면 1Mbps<span>마지막 11월 29일 주, 모두 8편</span></summary>
+<blockquote>8GB + 소진 후 1Mbps<footer>Microsoft Copilot, 11월 29일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-best-general-5">GenRank.com에서 이 질문 보기</a></footer></blockquote><blockquote>데이터를 조금 더 쓰실 때: 리브모바일의 시니어 요금제 월 9천원(4GB+1Mbps), 1만3천100원(8GB+1Mbps)이 있습니다. 이 기사는 2025년 자료라 현재 가격과 다를 수 있습니다.<footer>Claude Haiku 5.5, 11월 22일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-best-general-5">GenRank.com에서 이 질문 보기</a></footer></blockquote><blockquote>영상통화 자주 — 리브모바일 골든라이프 LTE 8GB+ 월 13,100원(국민은행 고객 8,600원), 데이터 8GB + 1Mbps 무제한 1 . 영상통화·드라마 시청 많은 부모님께 적합. 피싱보험 기본 제공.<footer>Microsoft Copilot, 11월 22일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-best-general-5">GenRank.com에서 이 질문 보기</a></footer></blockquote>
+<p class="note">위 값과 조건은 AI 답에 적힌 그대로입니다. 할인 기간 값과 할인 뒤 값이 섞여 있습니다.</p>
+<div class="acts"><button class="act" data-save="8GB+1Mbps">담아 두기</button><a class="act" href="plan/8gb-1mbps/">문장 11개와 주별 변화</a></div>
+<div class="row"><label>가입한 달 <input type="month" aria-label="가입한 달"></label><label>할인 <select aria-label="할인 개월 수"><option value="4">4개월</option><option value="6">6개월</option><option selected value="7">7개월</option><option value="12">12개월</option><option value="24">24개월</option></select></label><button class="act" data-do="ics" data-label="8GB + 다 쓰면 1Mbps">할인 끝나기 일주일 전을 달력에</button></div>
+</details>
+<details id="p-10gb-1mbps"><summary>10GB + 다 쓰면 1Mbps<span>마지막 11월 29일 주, 모두 6편</span></summary>
+<blockquote>통화 무제한 + 평소 데이터가 많진 않다면: A모바일에 10GB + 소진 후 1Mbps, 월 5,999원 평생 할인 상품도 있어요.<footer>GPT-6 Luna, 11월 29일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-mvno-transactional-general">GenRank.com에서 이 질문 보기</a></footer></blockquote><blockquote>10GB + 1Mbps 무제한 → 월 13,900원<footer>Microsoft Copilot, 11월 29일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-mvno-transactional-general">GenRank.com에서 이 질문 보기</a></footer></blockquote><blockquote>무제한 10GB+1Mbps 1 | 10GB | 1Mbps | 13,900원<footer>Microsoft Copilot, 11월 22일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-mvno-transactional-general">GenRank.com에서 이 질문 보기</a></footer></blockquote>
+<p class="note">위 값과 조건은 AI 답에 적힌 그대로입니다. 할인 기간 값과 할인 뒤 값이 섞여 있습니다.</p>
+<div class="acts"><button class="act" data-save="10GB+1Mbps">담아 두기</button><a class="act" href="plan/10gb-1mbps/">문장 8개와 주별 변화</a></div>
+<div class="row"><label>가입한 달 <input type="month" aria-label="가입한 달"></label><label>할인 <select aria-label="할인 개월 수"><option value="4">4개월</option><option value="6">6개월</option><option selected value="7">7개월</option><option value="12">12개월</option><option value="24">24개월</option></select></label><button class="act" data-do="ics" data-label="10GB + 다 쓰면 1Mbps">할인 끝나기 일주일 전을 달력에</button></div>
+</details></div>
+<div class="tier" data-speed="3"><h3><i style="--d:13.9px"></i>다 쓰면 3Mbps<em></em></h3>
+<details id="p-11gb-daily2gb-3mbps"><summary>11GB + 매일 2GB + 다 쓰면 3Mbps<span>이번 주 AI 답 4편, 모두 30편</span></summary>
+<blockquote>출퇴근 영상·음악 감상형 (월 11GB + 일 2GB + 3Mbps). 유튜브 720p 화질까지 끊김 없이 볼 수 있는 가장 대중적인 완전 무제한 요금제입니다. 단기 프로모션 기준 월 9,000원~1만 원 중반대, 평생 할인 기준 월 2만 원 후반~3만 원 초반대에 형성되어 있습니다.<footer>Google AI Overviews, 12월 27일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-best-general-4">GenRank.com에서 이 질문 보기</a></footer></blockquote><blockquote>대용량/헤비유저형 무제한 (11GB + 일 2GB + 3Mbps 또는 100GB 이상 + 5Mbps)<footer>Gemini 3.5 Flash-Lite, 12월 27일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-mvno-transactional-general">GenRank.com에서 이 질문 보기</a></footer></blockquote><blockquote>비슷한 대안: A 스페셜 — LG U+망, 월 3,400원, 7개월 뒤 36,300원. 데이터 구성은 11GB+매일 2GB+소진 후 3Mbps예요.<footer>GPT-6 Luna, 12월 27일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-mvno-transactional-general">GenRank.com에서 이 질문 보기</a></footer></blockquote>
+<p class="note">위 값과 조건은 AI 답에 적힌 그대로입니다. 할인 기간 값과 할인 뒤 값이 섞여 있습니다.</p>
+<div class="acts"><button class="act" data-save="11GB+일2GB+3Mbps">담아 두기</button><a class="act" href="plan/11gb-daily2gb-3mbps/">문장 33개와 주별 변화</a></div>
+<div class="row"><label>가입한 달 <input type="month" aria-label="가입한 달"></label><label>할인 <select aria-label="할인 개월 수"><option value="4">4개월</option><option value="6">6개월</option><option selected value="7">7개월</option><option value="12">12개월</option><option value="24">24개월</option></select></label><button class="act" data-do="ics" data-label="11GB + 매일 2GB + 다 쓰면 3Mbps">할인 끝나기 일주일 전을 달력에</button></div>
+</details>
+<details id="p-15gb-3mbps"><summary>15GB + 다 쓰면 3Mbps<span>이번 주 AI 답 4편, 모두 29편</span></summary>
+<blockquote>구성: 통화·문자 무제한 + 데이터 11GB + 매일 2GB (다 써도 3Mbps 속도로 무제한) 또는 15GB+3Mbps 요금제<footer>Gemini 3.5 Flash-Lite, 12월 27일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-best-general-5">GenRank.com에서 이 질문 보기</a></footer></blockquote><blockquote>외출 시 영상·음악 자주 감상. 15GB + 3Mbps 무제한 요금제 (월 20,000원대 초반)를 선택하시면 끊김 없이 고화질 영상을 보실 수 있습니다.<footer>Google AI Overviews, 12월 27일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-best-general-5">GenRank.com에서 이 질문 보기</a></footer></blockquote><blockquote>| SK 세븐모바일 | 셀프 LTE 유심 | 24,200원 | 15GB + 소진 후 3Mbps |<footer>Naver AI Tab, 12월 27일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-mvno-transactional-general">GenRank.com에서 이 질문 보기</a></footer></blockquote>
+<p class="note">위 값과 조건은 AI 답에 적힌 그대로입니다. 할인 기간 값과 할인 뒤 값이 섞여 있습니다.</p>
+<div class="acts"><button class="act" data-save="15GB+3Mbps">담아 두기</button><a class="act" href="plan/15gb-3mbps/">문장 36개와 주별 변화</a></div>
+<div class="row"><label>가입한 달 <input type="month" aria-label="가입한 달"></label><label>할인 <select aria-label="할인 개월 수"><option value="4">4개월</option><option value="6">6개월</option><option selected value="7">7개월</option><option value="12">12개월</option><option value="24">24개월</option></select></label><button class="act" data-do="ics" data-label="15GB + 다 쓰면 3Mbps">할인 끝나기 일주일 전을 달력에</button></div>
+</details></div>
+<div class="tier" data-speed="5"><h3><i style="--d:17.9px"></i>다 쓰면 5Mbps<em></em></h3>
+<details id="p-100gb-5mbps"><summary>100GB + 다 쓰면 5Mbps<span>이번 주 AI 답 3편, 모두 35편</span></summary>
+<blockquote>100GB 이상 저렴한 상품 중에서는 이지모바일 KT망 100GB+5Mbps가 9,900원으로 소개되어 있습니다.<footer>Claude Haiku 5.5, 12월 27일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-best-general-4">GenRank.com에서 이 질문 보기</a></footer></blockquote><blockquote>데이터를 더 빠르게 많이 쓰면: 100GB 소진 후 5Mbps인 요금제가 월 11,900원, 7개월 뒤 47,300원으로 조회돼요.<footer>GPT-6 Luna, 12월 27일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-mvno-transactional-general">GenRank.com에서 이 질문 보기</a></footer></blockquote><blockquote>| kt M모바일 | 모두다 맘껏 100GB+ | 38,200원 | 100GB + 소진 후 5Mbps |<footer>Naver AI Tab, 12월 27일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-mvno-transactional-general">GenRank.com에서 이 질문 보기</a></footer></blockquote>
+<p class="note">위 값과 조건은 AI 답에 적힌 그대로입니다. 할인 기간 값과 할인 뒤 값이 섞여 있습니다.</p>
+<div class="acts"><button class="act" data-save="100GB+5Mbps">담아 두기</button><a class="act" href="plan/100gb-5mbps/">문장 45개와 주별 변화</a></div>
+<div class="row"><label>가입한 달 <input type="month" aria-label="가입한 달"></label><label>할인 <select aria-label="할인 개월 수"><option value="4">4개월</option><option value="6">6개월</option><option selected value="7">7개월</option><option value="12">12개월</option><option value="24">24개월</option></select></label><button class="act" data-do="ics" data-label="100GB + 다 쓰면 5Mbps">할인 끝나기 일주일 전을 달력에</button></div>
+</details>
+<details id="p-150gb-5mbps"><summary>150GB + 다 쓰면 5Mbps<span>마지막 12월 6일 주, 모두 8편</span></summary>
+<blockquote>슈가모바일: 150GB+5Mbps, 180GB+10Mbps 등 고용량·빠른 속도 제한(QoS) 무제한 요금제를 프로모션가로 제공하는 편입니다.<footer>Google AI Overviews, 12월 6일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-mvno-transactional-general">GenRank.com에서 이 질문 보기</a></footer></blockquote><blockquote>150GB + 5Mbps 무제한 → 월 30,900원<footer>Microsoft Copilot, 11월 29일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-mvno-transactional-general">GenRank.com에서 이 질문 보기</a></footer></blockquote><blockquote>| 티플러스 5G | LG유플러스망 | 150GB + 5Mbps 무제한 | 26,000원 | 평생 할인 |<footer>Naver AI Tab, 11월 29일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-mvno-transactional-general">GenRank.com에서 이 질문 보기</a></footer></blockquote>
+<p class="note">위 값과 조건은 AI 답에 적힌 그대로입니다. 할인 기간 값과 할인 뒤 값이 섞여 있습니다.</p>
+<div class="acts"><button class="act" data-save="150GB+5Mbps">담아 두기</button><a class="act" href="plan/150gb-5mbps/">문장 9개와 주별 변화</a></div>
+<div class="row"><label>가입한 달 <input type="month" aria-label="가입한 달"></label><label>할인 <select aria-label="할인 개월 수"><option value="4">4개월</option><option value="6">6개월</option><option selected value="7">7개월</option><option value="12">12개월</option><option value="24">24개월</option></select></label><button class="act" data-do="ics" data-label="150GB + 다 쓰면 5Mbps">할인 끝나기 일주일 전을 달력에</button></div>
+</details></div>
+</section>
+
+<section id="said">
+<h2>같은 속도를 AI 답은 다르게 말했습니다</h2>
+<p class="sub">10월 25일부터 12월 27일 주까지 10주 동안의 답 358편에서 속도에 붙은 문장을 규칙으로 뽑고, 하나씩 읽어 확인한 것만 셌습니다. 문장마다 그 질문의 GenRank.com 페이지로 갑니다.</p>
+<div class="fact" id="s-400kbps"><h3>400kbps</h3><b class="n">3 대 8</b><p>400kbps에서 사진이 충분하다는 문장이 3개, 느리거나 답답하다는 문장이 8개입니다. 영상이 된다는 문장은 없고, 안 된다거나 답답하다는 문장이 8개입니다.</p><p class="note">이 사이트의 사진 6장(0.80MB)은 400kbps로 15.9초가 걸립니다.</p><div class="acts"><button class="act" data-try="0.4,photos">400kbps로 사진 받아 보기</button></div><blockquote>티플러스 완전마음껏 시니어 2G+ — 월 5,500원(6개월 프로모션) 1 통화·문자 무제한 / 데이터 2GB(소진 후 400Kbps) 카톡·사진·검색 충분, 다만 프로모션 종료 후 요금 확인 필수.<footer>Microsoft Copilot, 11월 8일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-best-general-5">GenRank.com에서 이 질문 보기</a></footer></blockquote><blockquote>400Kbps: 카톡 가능, 사진 느림, 영상 불가<footer>Microsoft Copilot, 11월 8일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-best-general-5">GenRank.com에서 이 질문 보기</a></footer></blockquote><p><a href="speed/400kbps/">400kbps 문장 모두 보기</a></p></div>
+<div class="fact" id="s-1mbps"><h3>1Mbps</h3><b class="n">20 대 8</b><p>1Mbps로 영상이 된다는 문장이 20개(그중 14개는 유튜브 480p라고 적음), 답답하다거나 끊긴다는 문장이 8개입니다. 유튜브가 권장하는 480p 속도는 1.1Mbps입니다.</p><p class="note">480p 파일(초당 0.93Mbps) 10초를 1Mbps로 받으면 11.8초가 걸리고 0번 멈춥니다. 720p 파일(초당 2.16Mbps) 10초를 1Mbps로 받으면 22.5초가 걸리고 2번 멈춥니다.</p><div class="acts"><button class="act" data-try="1,480">1Mbps로 480p 직접 보기</button><button class="act" data-try="1,720">720p도 보기</button></div><blockquote>1Mbps: 카톡, 웹서핑 가능 (유튜브 480p 화질)<footer>Gemini 3.6 Flash, 10월 25일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-best-general-4">GenRank.com에서 이 질문 보기</a></footer></blockquote><blockquote>통신비를 최대한 아끼고 싶다면: KT M모바일. 다만 1Mbps는 영상 시청엔 답답할 수 있어요.<footer>GPT-6 Luna, 12월 20일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-best-general-4">GenRank.com에서 이 질문 보기</a></footer></blockquote><p><a href="speed/1mbps/">1Mbps 문장 모두 보기</a></p></div>
+<div class="fact" id="s-3mbps"><h3>3Mbps</h3><b class="n">30개 중 8개</b><p>3Mbps에 유튜브 화질을 숫자로 적은 문장 30개 가운데 22개는 720p, 8개는 1080p까지 된다고 적었습니다. 유튜브가 권장하는 속도는 720p 2.5Mbps, 1080p 5Mbps입니다.</p><p class="note">720p 파일(초당 2.16Mbps) 10초를 3Mbps로 받으면 11.4초가 걸리고 0번 멈춥니다. 1080p 파일(초당 4.58Mbps) 10초를 3Mbps로 받으면 15.6초가 걸리고 1번 멈춥니다.</p><div class="acts"><button class="act" data-try="3,1080">3Mbps로 1080p 직접 보기</button><button class="act" data-try="3,720">720p 보기</button></div><blockquote>3Mbps: 유튜브 720p~1080p 끊김 없이 재생 가능 (가장 추천하는 무제한 속도)<footer>Gemini 3.6 Flash, 10월 25일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-best-general-4">GenRank.com에서 이 질문 보기</a></footer></blockquote><blockquote>추천 스펙: LTE 데이터 기본 11GB~15GB + 소진 시 3Mbps(유튜브 720p 원활한 속도) + 통화/문자 기본 무제한<footer>Google AI Mode, 10월 25일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-best-general-4">GenRank.com에서 이 질문 보기</a></footer></blockquote><p><a href="speed/3mbps/">3Mbps 문장 모두 보기</a></p></div>
+<div class="fact" id="s-5mbps"><h3>5Mbps</h3><b class="n">7개</b><p>5Mbps로 유튜브 1080p가 된다고 화질을 적은 문장이 7개, 영상이 된다는 문장은 모두 22개입니다. 안 된다는 문장은 없습니다. 유튜브가 권장하는 1080p 속도도 5Mbps입니다.</p><p class="note">1080p 파일(초당 4.58Mbps) 10초를 5Mbps로 받으면 11.7초가 걸리고 0번 멈춥니다.</p><div class="acts"><button class="act" data-try="5,1080">5Mbps로 1080p 직접 보기</button></div><blockquote>모두 충분 100GB+ (밀리의서재) — 월 39,500원 1 → 100GB + 소진 후 5Mbps 무제한 → 1080p 영상 시청 가능 속도.<footer>Microsoft Copilot, 11월 22일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-best-general-4">GenRank.com에서 이 질문 보기</a></footer></blockquote><blockquote>5Mbps: 고화질 영상 및 파일 다운로드 무리 없음<footer>Gemini 3.6 Flash, 10월 25일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-best-general-4">GenRank.com에서 이 질문 보기</a></footer></blockquote><p><a href="speed/5mbps/">5Mbps 문장 모두 보기</a></p></div>
+<div class="fact"><h3>무제한</h3><b class="n">149편 중 24편</b><p>'데이터 무제한'이나 '무제한 요금제'를 말한 답 149편 가운데 24편에는 다 쓴 뒤 속도가 숫자로 한 번도 나오지 않습니다.</p><blockquote>데이터 사용량이 많다면 속도 제한 없이 계속 사용할 수 있는 5G 무제한 요금제를 고려해볼 수 있으며, 최근 프로모션 적용으로 월 1만 원대 초중반에 이용 가능한 조건이 있습니다.<footer>Naver AI Briefing, 10월 25일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-best-general-4">GenRank.com에서 이 질문 보기</a></footer></blockquote><blockquote>여러 상품을 비교하려면 알뜰폰허브, 혜택과 무제한 요금제를 중시하면 유모바일, 통신망 선택 폭과 사은품을 함께 보려면 헬로모바일이 괜찮아요<footer>Naver AI Tab, 11월 1일 주, <a href="https://www.genrank.com/ko-kr/q/telecom-best-general-4">GenRank.com에서 이 질문 보기</a></footer></blockquote></div>
+</section>
+
+<section id="line">
+<h2>지금 쓰는 속도와 견주기</h2>
+<p>지금 회선이 얼마나 빠른지 재면, 다 쓴 날의 속도가 그 몇 분의 1인지 나옵니다. 영상 파일 5.72MB를 한 번 받습니다.</p>
+<div class="acts"><button class="act" data-do="line">지금 내 회선 재기</button></div>
+<p id="line-out" role="status"></p>
+</section>
+
+<section>
+<h2>질문마다, 속도마다 따로 보기</h2>
+<p><a href="speed/400kbps/">400kbps</a>, <a href="speed/1mbps/">1Mbps</a>, <a href="speed/3mbps/">3Mbps</a>, <a href="speed/5mbps/">5Mbps</a></p>
+<p><a href="q/telecom-best-general-4/">알뜰폰 요금제 괜찮은 곳 추천해 줘</a><br><a href="q/telecom-best-general-5/">부모님 쓰실 알뜰폰 어디가 좋아?</a><br><a href="q/telecom-mvno-best-general-2/">eSIM으로 바로 개통되는 알뜰폰 뭐 있어?</a><br><a href="q/telecom-mvno-best-general/">고객센터 응대 좋은 알뜰폰 통신사 추천해 줘</a><br><a href="q/telecom-mvno-transactional-general/">데이터 무제한 알뜰폰 요금제 저렴한 곳 어디야?</a></p>
+</section>
+<script type="application/json" id="d">{"latest":"2026-12-27","photos":[{"bytes":146551,"rows":[1547,2501,3342,4207,5003,6057,7770,10322,14121,17598,20659,23836,27204,31027,34515,37900,41020,44781,48973,53344,57596,61775,65764,68956,72383,75267,78909,82497,86024,89404,92380,95504,98829,102251,105824,109547,113859,118168,122082,125836,129870,133938,138343,142317,146551]},{"bytes":177252,"rows":[4363,7733,11139,14364,17697,21253,25032,28889,32907,36999,41087,44757,48549,52418,56600,60634,64827,68829,72904,76943,81034,85163,89030,92832,96487,100035,103820,107117,110519,114129,117911,121668,125548,129782,133734,137836,141945,146284,150917,155407,159920,164451,168935,173257,177252]},{"bytes":191623,"rows":[1411,2181,3030,3959,5038,6406,8887,12642,16858,20788,25146,29646,34270,39039,43977,49002,53852,58007,61718,65247,68778,72813,76781,80569,84758,89501,94570,100173,106286,112235,118176,124206,130485,137414,142664,147790,153078,158169,163224,168440,173300,177997,182675,187203,191623]},{"bytes":135978,"rows":[1569,2545,3689,4799,5899,6953,8060,9231,10459,11629,12811,13954,15076,16298,17400,18513,20237,22104,24037,26030,28103,30308,32691,35283,38322,41461,44478,47495,50584,53578,57421,61969,65878,71338,77317,83282,89583,96165,102880,109576,115659,120822,125720,130819,135978]},{"bytes":56372,"rows":[1331,1986,2903,3758,4612,5561,6564,7582,8564,9518,10524,11727,12880,13992,15263,16428,17476,18580,19809,21086,22454,23765,25105,26524,27928,29372,30660,31851,33171,34572,35822,37176,38635,40075,41561,43017,44427,45732,47042,48419,49817,51236,52756,54472,56372]},{"bytes":87924,"rows":[2303,3980,5603,7403,9185,11084,13005,14820,16741,18820,20881,22899,24908,27036,29073,30988,32878,34793,36723,38659,40569,42326,44136,46038,48043,49965,52031,54051,55994,58037,60068,62026,64040,66054,68120,70207,72227,74224,76213,78187,79998,81884,83852,85864,87924]}],"videos":{"480":{"file":"sea-480p.mp4","bytes":1158817,"seconds":10,"mbps":0.93,"need":[51320,59857,69412,70252,77561,77844,80242,83499,83743,86140,126946,133276,140302,140816,148033,153521,160255,160756,168177,223645,231966,240279,249069,249715,259236,266631,275206,275901,284672,347479,355957,365568,375939,376715,386893,394348,402424,402930,415139,484311,492935,500862,509801,510468,520715,528647,529185,537442,545375,547402,618921,628122,628839,637871,646984,654407,655068,663363,671218,673660,740959,750431,751082,759849,768817,776792,777410,786182,794326,796304,863920,872669,873311,882157,891083,899206,899868,908661,916545,918693,983833,993469,994370,1004416,1013065,1020574,1021313,1029889,1037596,1041239,1103428,1113052,1114244,1123943,1132410,1140345,1141167,1148793,1155038,1158817,1158817]},"720":{"file":"sea-720p.mp4","bytes":2703749,"seconds":10,"mbps":2.16,"need":[110979,127160,144632,146477,165935,170443,177244,177963,190038,194853,286648,307061,327812,329818,354276,370442,388992,390694,411120,523542,549124,571745,596734,599082,627068,647644,669378,671284,694012,816082,840791,864332,890081,892419,923350,941493,963431,965070,988280,1114401,1137698,1159963,1184421,1186641,1213606,1232639,1234607,1255883,1276985,1284852,1432720,1458963,1461012,1485930,1511833,1532254,1534033,1555008,1575003,1581122,1719133,1742951,1744904,1767553,1791186,1812201,1814135,1835598,1855614,1863399,2001730,2026868,2028921,2052843,2077780,2098557,2100418,2122477,2143003,2150774,2284042,2308954,2311477,2334069,2358618,2379227,2381280,2403385,2424687,2432675,2551612,2580398,2583686,2610396,2634080,2654731,2657027,2677326,2693587,2703749,2703749]},"1080":{"file":"sea-1080p.mp4","bytes":5722184,"seconds":10,"mbps":4.58,"need":[172260,204055,238453,242814,283778,298544,320856,323173,350965,363684,534363,587229,636311,641706,708304,754545,805010,809844,861306,1048570,1118629,1182875,1246983,1254077,1334738,1385596,1439441,1445066,1504450,1696869,1756485,1813025,1871356,1877429,1954475,2005831,2058709,2063842,2116224,2306461,2371179,2429569,2490723,2497167,2572760,2622624,2627948,2685095,2734900,2748434,2990868,3055531,3061540,3121583,3189873,3248715,3253639,3307668,3354862,3366876,3601077,3665397,3671250,3729782,3797815,3853077,3858274,3909765,3954658,3967055,4201015,4263673,4269493,4326620,4391544,4445158,4450238,4500679,4544148,4557676,4781757,4844101,4850383,4906702,4969666,5021117,5026847,5075653,5120996,5138317,5347536,5419946,5428948,5495797,5559280,5612371,5618737,5665821,5703778,5722184,5722184]}},"plans":[{"key":"2GB+400kbps","slug":"2gb-400kbps","label":"2GB + 다 쓰면 400kbps","speed":0.4,"byWeek":{"2026-10-25":1,"2026-11-01":0,"2026-11-08":1,"2026-11-15":1,"2026-11-22":2,"2026-11-29":1,"2026-12-06":0,"2026-12-13":0,"2026-12-20":0,"2026-12-27":0}},{"key":"4GB+1Mbps","slug":"4gb-1mbps","label":"4GB + 다 쓰면 1Mbps","speed":1,"byWeek":{"2026-10-25":1,"2026-11-01":0,"2026-11-08":1,"2026-11-15":1,"2026-11-22":3,"2026-11-29":1,"2026-12-06":1,"2026-12-13":0,"2026-12-20":0,"2026-12-27":0}},{"key":"4.5GB+1Mbps","slug":"4_5gb-1mbps","label":"4.5GB + 다 쓰면 1Mbps","speed":1,"byWeek":{"2026-10-25":1,"2026-11-01":0,"2026-11-08":0,"2026-11-15":1,"2026-11-22":2,"2026-11-29":1,"2026-12-06":0,"2026-12-13":1,"2026-12-20":1,"2026-12-27":0}},{"key":"7GB+1Mbps","slug":"7gb-1mbps","label":"7GB + 다 쓰면 1Mbps","speed":1,"byWeek":{"2026-10-25":5,"2026-11-01":3,"2026-11-08":1,"2026-11-15":5,"2026-11-22":3,"2026-11-29":4,"2026-12-06":1,"2026-12-13":4,"2026-12-20":0,"2026-12-27":0}},{"key":"8GB+1Mbps","slug":"8gb-1mbps","label":"8GB + 다 쓰면 1Mbps","speed":1,"byWeek":{"2026-10-25":1,"2026-11-01":0,"2026-11-08":1,"2026-11-15":2,"2026-11-22":3,"2026-11-29":1,"2026-12-06":0,"2026-12-13":0,"2026-12-20":0,"2026-12-27":0}},{"key":"10GB+1Mbps","slug":"10gb-1mbps","label":"10GB + 다 쓰면 1Mbps","speed":1,"byWeek":{"2026-10-25":1,"2026-11-01":1,"2026-11-08":0,"2026-11-15":1,"2026-11-22":1,"2026-11-29":2,"2026-12-06":0,"2026-12-13":0,"2026-12-20":0,"2026-12-27":0}},{"key":"15GB+3Mbps","slug":"15gb-3mbps","label":"15GB + 다 쓰면 3Mbps","speed":3,"byWeek":{"2026-10-25":6,"2026-11-01":1,"2026-11-08":1,"2026-11-15":1,"2026-11-22":4,"2026-11-29":3,"2026-12-06":2,"2026-12-13":4,"2026-12-20":3,"2026-12-27":4}},{"key":"11GB+일2GB+3Mbps","slug":"11gb-daily2gb-3mbps","label":"11GB + 매일 2GB + 다 쓰면 3Mbps","speed":3,"byWeek":{"2026-10-25":1,"2026-11-01":4,"2026-11-08":2,"2026-11-15":4,"2026-11-22":5,"2026-11-29":3,"2026-12-06":2,"2026-12-13":1,"2026-12-20":4,"2026-12-27":4}},{"key":"100GB+5Mbps","slug":"100gb-5mbps","label":"100GB + 다 쓰면 5Mbps","speed":5,"byWeek":{"2026-10-25":4,"2026-11-01":3,"2026-11-08":3,"2026-11-15":5,"2026-11-22":6,"2026-11-29":3,"2026-12-06":3,"2026-12-13":0,"2026-12-20":5,"2026-12-27":3}},{"key":"150GB+5Mbps","slug":"150gb-5mbps","label":"150GB + 다 쓰면 5Mbps","speed":5,"byWeek":{"2026-10-25":0,"2026-11-01":2,"2026-11-08":0,"2026-11-15":1,"2026-11-22":2,"2026-11-29":2,"2026-12-06":1,"2026-12-13":0,"2026-12-20":0,"2026-12-27":0}}]}</script>
+<script type="module">// 화면 없이도 돌릴 수 있는 계산만 모았다(브라우저와 node 테스트가 같이 쓴다).
+
+const SPEEDS = [0.4, 1, 3, 5];
+
+// 사진 여러 장을 차례로 받을 때, 받은 바이트로 장마다 몇 줄까지 그릴 수 있는지(0~1).
+function photoRows(photos, bytes) {
+  let left = bytes;
+  return photos.map(p => {
+    const got = Math.max(0, Math.min(p.bytes, left)); left -= p.bytes;
+    let n = 0; while (n < p.rows.length && p.rows[n] <= got) n++;
+    return n / p.rows.length;
+  });
+}
+
+// 받은 바이트로 영상을 몇 초까지 틀 수 있는지. need[i]는 i/10초 장면까지 필요한 바이트다.
+function bufferedSeconds(video, bytes) {
+  if (bytes >= video.bytes) return video.seconds;
+  let lo = 0, hi = video.need.length;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (video.need[mid] <= bytes) lo = mid + 1; else hi = mid; }
+  return Math.min(video.seconds, lo / 10);
+}
+
+// 영상을 처음부터 끝까지 볼 때 걸리는 시간과 멈춘 횟수. 2초 치가 모이면 틀고, 받은 데까지 다 보면 멈춘다.
+function playback(video, mbps, step = 0.02) {
+  let t = 0, p = 0, play = false, stalls = 0;
+  while (p < video.seconds && t < 600) {
+    t += step;
+    const buf = bufferedSeconds(video, t * mbps * 125000);
+    if (play) { p += step; if (p < video.seconds && p >= buf) { p = buf; play = false; stalls++; } }
+    else if (buf >= video.seconds || buf - p >= 2) play = true;
+  }
+  return { seconds: Math.round(t * 10) / 10, stalls };
+}
+
+// 참은 시간에서 필요한 속도를 구한다. 끝까지 기다렸으면 그 속도가 곧 참는 속도다.
+function needMbps(totalBytes, seconds, speed, waited) {
+  return waited ? speed : totalBytes * 8 / seconds / 1e6;
+}
+
+function verdicts(need) { return SPEEDS.map(speed => ({ speed, ok: speed >= need - 1e-9 })); }
+
+// 할인이 끝나는 달 1일의 일주일 전에 하루 종일 일정을 넣는 달력 파일.
+function icsFor(label, startMonth, months, now = new Date()) {
+  const [y, m] = startMonth.split('-').map(Number);
+  const end = new Date(Date.UTC(y, m - 1 + months, 1));
+  const day = d => d.toISOString().slice(0, 10).replace(/-/g, '');
+  const remind = new Date(end - 7 * 864e5), next = new Date(+remind + 864e5);
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//da-sseun-nal//KO', 'BEGIN:VEVENT',
+    `UID:${day(remind)}-${encodeURIComponent(label)}@da-sseun-nal`, `DTSTAMP:${now.toISOString().replace(/[-:]|\.\d+/g, '')}`,
+    `DTSTART;VALUE=DATE:${day(remind)}`, `DTEND;VALUE=DATE:${day(next)}`,
+    `SUMMARY:알뜰폰 할인이 일주일 뒤 끝남 (${label})`,
+    `DESCRIPTION:${end.getUTCFullYear()}년 ${end.getUTCMonth() + 1}월부터 할인 전 요금이 나옵니다. 다 쓴 뒤 속도를 다시 확인하고 갈아탈지 정하세요.`,
+    'END:VEVENT', 'END:VCALENDAR'].join('\r\n') + '\r\n';
+}
+
+// 결과를 주소 값으로만 주고받는다(서버 없음). t 참은 초, s 속도, w 끝까지 기다렸는지, b 답일 때 처음 보낸 사람의 초.
+function shareQuery(r, back) {
+  return `t=${r.t}&s=${r.speed}${r.waited ? '&w=1' : ''}${back != null ? `&b=${back}` : ''}`;
+}
+
+// 주소 값은 남이 쓴 것이므로 숫자와 범위를 확인하고, 맞지 않으면 버린다.
+function readShare(search) {
+  const q = new URLSearchParams(search), t = Number(q.get('t')), speed = Number(q.get('s'));
+  if (!q.has('t') || !(t >= 0.3 && t <= 600) || !SPEEDS.includes(speed)) return null;
+  const b = Number(q.get('b'));
+  return { t: Math.round(t * 10) / 10, speed, waited: q.get('w') === '1', back: q.has('b') && b >= 0.3 && b <= 600 ? Math.round(b * 10) / 10 : null };
+}
+// 다 쓴 날: 고른 속도로 받았다면 지금까지 도착했을 바이트만큼만 사진과 영상을 보여 준다.
+// 사진은 파일 안 줄마다의 실제 바이트 위치(D.photos[].rows), 영상은 0.1초마다 필요한 바이트(D.videos[].need)를 쓴다.
+
+const D = JSON.parse(document.getElementById('d').textContent);
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const KEY = 'dasseunnal:1';
+const store = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch { /* 사파리 개인정보 보호 모드: 저장 없이 계속 쓴다 */ } };
+const LABEL = { 0.4: '400kbps', 1: '1Mbps', 3: '3Mbps', 5: '5Mbps' };
+const TOTAL = D.photos.reduce((a, p) => a + p.bytes, 0);
+const mb = b => (b / 1e6).toFixed(2) + 'MB';
+const sec = t => t.toFixed(1) + '초';
+const mbps = n => (n >= 10 ? Math.round(n) : n.toFixed(1)) + 'Mbps';
+const week = w => `${Number(w.slice(5, 7))}월 ${Number(w.slice(8))}일`;
+
+const tiles = $$('.tiles img'), video = $('.stage video'), clock = $('#clock'), state = $('#state'), hold = $('#hold'), result = $('#result'), verdict = $('#verdict'), why = $('#why');
+const st = { speed: 1, item: 'photos', t0: 0, raf: 0, hold: false, done: true, m: null, last: 0 };
+// 주소로 받은 다른 사람의 결과. back이 있으면 내가 보낸 링크에 대한 답이다.
+const from = readShare(location.search);
+if (from) from.need = needMbps(TOTAL, from.t, from.speed, from.waited);
+
+function select(group, attr, value) {
+  for (const b of $$(`${group} button`)) b.setAttribute('aria-checked', String(b.dataset[attr] === String(value)));
+}
+
+function start() {
+  cancelAnimationFrame(st.raf);
+  st.t0 = st.last = performance.now(); st.done = false;
+  const v = D.videos[st.item];
+  $('.tiles').hidden = !!v; video.hidden = !v;
+  if (v) {
+    st.m = { p: 0, play: false, started: false, stalls: 0, waited: 0 };
+    if (!video.src.endsWith(v.file)) video.src = 'media/' + v.file;
+    video.pause(); try { video.currentTime = 0; } catch { /* 아직 머리 정보를 못 받았다 */ }
+  } else { video.pause(); }
+  hold.style.setProperty('--p', 0);
+  st.raf = requestAnimationFrame(frame);
+}
+
+function frame(now) {
+  const t = (now - st.t0) / 1000, dt = (now - st.last) / 1000; st.last = now;
+  const bytes = t * st.speed * 125000;
+  const v = D.videos[st.item];
+  if (!v) {
+    const done = bytes >= TOTAL;
+    const shown = done ? TOTAL / (st.speed * 125000) : t;
+    const rows = photoRows(D.photos, bytes);
+    tiles.forEach((img, i) => { img.style.clipPath = `inset(0 0 ${(1 - rows[i]) * 100}% 0)`; });
+    clock.innerHTML = `${shown.toFixed(1)}<small>초</small>`;
+    hold.style.setProperty('--p', Math.min(1, bytes / TOTAL));
+    const failed = tiles.some(img => img.complete && !img.naturalWidth), missing = failed || tiles.some(img => !img.complete);
+    state.textContent = failed && t > 1.5 ? '사진을 받지 못했습니다. 연결을 확인하고 화면을 눌러 다시 받아 주세요.'
+      : missing && (done || t > 1.5) ? `지금 쓰는 회선이 ${LABEL[st.speed]}보다 느려서 사진이 아직 덜 왔습니다.${done ? ` ${LABEL[st.speed]}라면 ${sec(shown)}에 다 뜹니다.` : ''}`
+      : done ? `${LABEL[st.speed]}로 사진 6장(${mb(TOTAL)})이 뜨는 데 ${sec(shown)}` : `${LABEL[st.speed]}로 받는 중 ${mb(Math.min(bytes, TOTAL))} / ${mb(TOTAL)}`;
+    if (done && (failed || !missing)) return finish(shown, true); // 실제 사진이 덜 왔으면 올 때까지 안내를 띄워 둔다
+  } else {
+    const m = st.m, buf = bufferedSeconds(v, bytes);
+    if (m.play) {
+      m.p += dt;
+      if (m.p >= v.seconds) { m.p = v.seconds; }
+      else if (m.p >= buf) { m.p = buf; m.play = false; m.stalls++; video.pause(); }
+    } else {
+      if (m.started) m.waited += dt;
+      if (buf >= v.seconds || buf - m.p >= 2) { m.play = true; m.started = true; video.play().catch(() => {}); }
+    }
+    if (m.play && Math.abs(video.currentTime - m.p) > 0.5) { try { video.currentTime = m.p; } catch { /* 준비 전 */ } }
+    clock.innerHTML = `${t.toFixed(1)}<small>초</small>`;
+    const head = `${LABEL[st.speed]}로 ${st.item}p 영상(초당 ${v.mbps}Mbps)`;
+    if (m.p >= v.seconds) {
+      video.pause();
+      state.textContent = `${head} ${v.seconds}초를 보는 데 ${sec(t)}, 중간에 ${m.stalls}번 멈춤`;
+      return finish(t, false);
+    }
+    state.textContent = !m.started ? `${head} 받는 중, 아직 시작 전` : m.play ? `${head} 재생 중, 지금까지 ${m.stalls}번 멈춤` : `${head} 멈춤, 다음 장면을 받는 중`;
+  }
+  st.raf = requestAnimationFrame(frame);
+}
+
+function finish(t, photos) {
+  st.done = true;
+  if (st.hold && photos) { st.hold = false; record(t, true); }
+}
+
+// 꾹 누르기: 지금 속도로 사진 6장을 처음부터 받는다. 다 뜨기 전에 손을 떼면 그 시각이 "참은 시간"이다.
+function press(e) {
+  if (st.hold) return;
+  e.preventDefault();
+  st.hold = true; st.item = 'photos'; select('.items', 'item', 'photos');
+  verdict.hidden = true;
+  hold.querySelector('span').innerHTML = '기다리는 중<small>못 참겠으면 손을 떼세요</small>';
+  start();
+}
+function release() {
+  if (!st.hold) return;
+  st.hold = false;
+  const t = (performance.now() - st.t0) / 1000;
+  cancelAnimationFrame(st.raf); st.done = true;
+  if (t < 0.3) { state.textContent = '짧게 눌렀습니다. 꾹 누른 채로 기다려 보세요.'; resetHold(); return; }
+  state.textContent = `${sec(t)}에 멈춤. ${mb(Math.min(TOTAL, t * st.speed * 125000))} / ${mb(TOTAL)}까지 받았습니다.`;
+  record(t, false);
+}
+function resetHold() { hold.querySelector('span').innerHTML = `${from && !from.back ? '꾹 눌러 내 참는 시간 재기' : '꾹 누르고 기다리기'}<small>못 참겠으면 손을 떼세요</small>`; }
+function record(t, waited) {
+  store.result = { t: Math.round(t * 10) / 10, speed: st.speed, waited, need: needMbps(TOTAL, t, st.speed, waited), week: D.latest };
+  save(); resetHold(); render(true);
+  if (navigator.vibrate) navigator.vibrate(30);
+}
+
+// 결과 한 건을 문장으로. who는 '' (나) 또는 '받은 사람'.
+function words(r, who) {
+  const v = verdicts(r.need), ok = v.filter(x => x.ok).map(x => LABEL[x.speed]), no = v.filter(x => !x.ok).map(x => LABEL[x.speed]);
+  const head = r.waited ? `${who ? who + '은 ' : ''}${LABEL[r.speed]}로 ${sec(r.t)}를 끝까지 기다렸습니다.` : `${who ? who + '은 ' : ''}${sec(r.t)}에 손을 뗐습니다.`;
+  const body = r.waited
+    ? `${LABEL[r.speed]}는 참는 속도입니다.${who ? '' : r.speed > 0.4 ? ' 더 느린 빨대를 골라 다시 눌러 보세요.' : ''}`
+    : ok.length ? `사진 6장이 그 안에 뜨려면 ${mbps(r.need)}가 필요합니다. ${no.length ? no.join(', ') + '는 못 참고 ' : ''}${ok[0]}부터 참습니다.` : `사진 6장이 그 안에 뜨려면 ${mbps(r.need)}가 필요합니다. 5Mbps도 느리게 느낍니다.`;
+  return { head, body, floor: ok[0] || '5Mbps' };
+}
+
+// 사진 자리 안에 바로 뜨는 결과. 손을 뗀 순간과, 답으로 온 링크를 열었을 때 보인다.
+function showVerdict(html) { verdict.innerHTML = html; verdict.hidden = false; }
+
+function render(justNow) {
+  const r = store.result, reply = from && from.back ? from : null, invite = from && !from.back ? from : null;
+  const shown = reply || r; // 요금제를 가르는 기준: 답으로 온 결과가 있으면 그 사람, 없으면 나
+  // 받은 사람에게는 부탁하는 말만 보인다. 보낸 사람의 시간을 먼저 보면 따라 하게 되므로 손을 뗀 뒤 결과에서만 보여 준다.
+  if (invite) why.innerHTML = `요금제를 <b>이 속도</b>로 바꿔도 괜찮은지 눌러서 알려 주세요.`;
+  else why.innerHTML = `알뜰폰 요금제의 '다 쓰면 <b>${LABEL[st.speed]}</b>'가 이 속도입니다.`;
+
+  if (justNow && r) {
+    const w = words(r, '');
+    showVerdict(`<strong>${w.head}</strong><p>${invite ? `보낸 사람은 ${sec(invite.t)}였습니다. ` : ''}${w.body}</p><div class="acts"><a class="act on" href="#plans">이 속도로 요금제 가르기</a><button class="act" data-do="share">${invite ? '내 결과 돌려보내기' : '가족에게 보내기'}</button></div>`);
+  } else if (reply && !justNow) {
+    const w = words(reply, '받은 사람');
+    showVerdict(`<strong>${w.head}</strong><p>내가 보낼 때는 ${sec(reply.back)}였습니다. ${w.body}</p><div class="acts"><a class="act on" href="#plans">받은 사람이 참는 속도로 요금제 가르기</a></div>`);
+  }
+
+  let html = '';
+  if (r) {
+    const w = words(r, '');
+    html += `<strong>${w.head} ${w.body}</strong><div class="acts"><button class="act" data-do="share">${invite ? '내 결과 돌려보내기' : '가족에게 보내기'}</button><button class="act" data-do="ask" data-floor="${w.floor}">AI에게 다시 물을 문장 복사</button></div>`;
+  }
+  if (reply) { const w = words(reply, '받은 사람'); html += `<p>${w.head} ${w.body} 아래 요금제는 받은 사람이 참는 속도로 갈랐습니다.</p>`; }
+  const saved = Object.entries(store.saved || {});
+  if (saved.length) {
+    html += '<h3>담아 둔 구성</h3>' + saved.map(([key, s]) => {
+      const p = D.plans.find(x => x.key === key); if (!p) return '';
+      const now = p.byWeek[D.latest] || 0, then = p.byWeek[s.week] || 0;
+      const moved = s.week === D.latest ? `이번 주(${week(D.latest)}) AI 답 ${now}편에 나왔습니다.` : `이번 주(${week(D.latest)}) AI 답 ${now}편, 담은 주(${week(s.week)})에는 ${then}편이었습니다.`;
+      return `<p><a href="plan/${p.slug}/">${p.label}</a><br><span class="note">${moved}</span></p>`;
+    }).join('');
+  }
+  result.innerHTML = html;
+
+  for (const el of $$('.tier')) {
+    const ok = shown ? Number(el.dataset.speed) >= shown.need - 1e-9 : null;
+    el.classList.toggle('ok', ok === true);
+    el.querySelector('em').textContent = ok === null ? '' : `${reply ? '받은 사람이 ' : ''}${ok ? '참는 속도' : '못 참는 속도'}`;
+  }
+  for (const b of $$('.straws button')) {
+    if (shown) b.dataset.ok = String(Number(b.dataset.speed) >= shown.need - 1e-9); else delete b.dataset.ok;
+  }
+  $$('[data-save]').forEach(b => { const on = !!(store.saved || {})[b.dataset.save]; b.classList.toggle('on', on); b.textContent = on ? '담아 둠, 누르면 뺌' : '담아 두기'; });
+}
+
+async function act(b) {
+  const r = store.result;
+  if (b.dataset.do === 'share') {
+    const invite = from && !from.back;
+    const url = `${location.origin}${location.pathname}?${shareQuery(r, invite ? from.t : null)}`;
+    const text = invite
+      ? `나는 ${LABEL[r.speed]}에서 ${sec(r.t)}${r.waited ? '를 끝까지 기다렸어' : '에 손을 뗐어'}. 내가 참는 속도로 요금제를 골라 줘.`
+      : `요금제를 이 속도(다 쓰면 ${LABEL[r.speed]})로 바꿔도 괜찮은지 봐 줘. 사진이 뜰 때까지 꾹 누르고 있다가 못 참겠으면 손을 떼면 돼.`; // 내 시간은 적지 않는다. 먼저 보면 따라 하게 된다
+    try { if (navigator.share) await navigator.share({ title: '다 쓴 날', text, url }); else { await navigator.clipboard.writeText(`${text} ${url}`); b.textContent = '주소를 복사했습니다'; } } catch (e) { if (e.name !== 'AbortError') prompt('아래 주소를 복사해 보내세요', url); }
+  } else if (b.dataset.do === 'ask') {
+    const text = `알뜰폰 요금제를 추천해 줘. 기본 데이터를 다 쓴 뒤 속도가 ${b.dataset.floor} 이상인 것만, 다 쓴 뒤 속도를 숫자로 적고, 할인이 끝난 뒤 요금과 할인이 끝나는 달도 같이 알려 줘.`;
+    try { await navigator.clipboard.writeText(text); b.textContent = '복사했습니다. AI에게 붙여 넣으세요'; } catch { prompt('아래 문장을 복사하세요', text); }
+  } else if (b.dataset.save) {
+    store.saved = store.saved || {};
+    if (store.saved[b.dataset.save]) delete store.saved[b.dataset.save]; else store.saved[b.dataset.save] = { week: D.latest };
+    save(); render();
+  } else if (b.dataset.do === 'ics') {
+    const box = b.closest('.row'), ym = box.querySelector('input').value, months = Number(box.querySelector('select').value);
+    if (!ym) { box.querySelector('input').focus(); return; }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([icsFor(b.dataset.label, ym, months)], { type: 'text/calendar' }));
+    a.download = 'halin-kkeut.ics'; a.click();
+    b.textContent = '달력 파일을 만들었습니다';
+  } else if (b.dataset.do === 'line') { measure(b); }
+  else if (b.dataset.try) { const [s, i] = b.dataset.try.split(','); setSpeed(Number(s)); setItem(i); $('#stage').scrollIntoView({ block: 'center' }); }
+}
+
+// 지금 쓰는 회선: 가장 큰 영상 파일을 저장된 것 없이 다시 받아 5초까지 잰다.
+async function measure(b) {
+  const out = $('#line-out'), v = D.videos[1080];
+  b.disabled = true; out.textContent = '재는 중입니다. 5초쯤 걸립니다.';
+  try {
+    const ctl = new AbortController(), res = await fetch(`media/${v.file}?m=${Date.now()}`, { cache: 'no-store', signal: ctl.signal });
+    if (!res.ok || !res.body) throw new Error(res.status);
+    const reader = res.body.getReader(); let bytes = 0; const t0 = performance.now();
+    for (;;) { const { done, value } = await reader.read(); if (done) break; bytes += value.length; if (performance.now() - t0 > 5000) { ctl.abort(); break; } }
+    const s = (performance.now() - t0) / 1000, now = bytes * 8 / s / 1e6;
+    if (s < 0.05) throw new Error('too fast');
+    out.innerHTML = `지금 회선은 약 <b>${mbps(now)}</b>입니다(${mb(bytes)}를 ${sec(s)}에 받음). 다 쓴 날의 1Mbps는 지금의 ${Math.max(1, Math.round(now))}분의 1, 400kbps는 ${Math.max(1, Math.round(now / 0.4))}분의 1입니다.`;
+  } catch { out.textContent = '재지 못했습니다. 연결을 확인하고 다시 눌러 주세요.'; }
+  b.disabled = false;
+}
+
+function setSpeed(v) { st.speed = v; select('.straws', 'speed', v); verdict.hidden = true; render(); start(); }
+function setItem(i) { st.item = i; select('.items', 'item', i); verdict.hidden = true; start(); }
+
+$('.straws').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSpeed(Number(b.dataset.speed)); });
+$('.items').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setItem(b.dataset.item); });
+$('#stage').addEventListener('click', e => {
+  if (e.target.closest('#verdict')) return;
+  if (tiles.some(img => img.complete && !img.naturalWidth)) tiles.forEach(img => { img.src = img.src.split('?')[0] + '?r=' + Date.now(); });
+  verdict.hidden = true; start();
+});
+hold.addEventListener('pointerdown', e => { try { hold.setPointerCapture(e.pointerId); } catch { /* 이미 끝난 터치 */ } press(e); });
+hold.addEventListener('pointerup', release); hold.addEventListener('pointercancel', release);
+for (const ev of ['contextmenu', 'selectstart', 'dragstart']) hold.addEventListener(ev, e => e.preventDefault());
+hold.addEventListener('touchstart', e => e.preventDefault(), { passive: false }); // 아이폰에서 길게 누를 때 글자 선택과 돋보기를 막는다
+hold.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) press(e); });
+hold.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') release(); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-do],[data-save],[data-try]'); if (b) act(b); });
+
+const q = new URLSearchParams(location.search);
+if (LABEL[q.get('s')]) st.speed = Number(q.get('s'));
+if (D.videos[q.get('i')]) st.item = q.get('i');
+select('.straws', 'speed', st.speed); select('.items', 'item', st.item);
+for (const el of $$('input[type=month]')) if (!el.value) el.value = new Date().toISOString().slice(0, 7);
+const age = (Date.now() - new Date(D.latest + 'T00:00:00+09:00')) / 864e5;
+if (age > 16) $('#fresh').textContent = `새 주 자료를 아직 받지 못했습니다. 마지막 측정 주는 ${week(D.latest)}입니다.`;
+resetHold();
+render();
+start();
+</script>
+</main>
+<footer class="end">
+<p>출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a>. AI 답에 적힌 요금과 조건은 그 주에 AI가 한 말이고 지금 값과 다를 수 있습니다. 가입 전에 사업자 페이지에서 다시 확인하세요.</p>
+<p>속도는 흉내입니다. 고른 속도로 받았다면 그 시각까지 도착했을 바이트만큼만 화면에 보여 줍니다. 실제 통신망은 시간과 장소에 따라 더 느릴 수 있습니다. <a href="./how/">재는 방법과 한계</a></p>
+<p id="fresh"></p>
+</footer>
+</div>
+</body>
+</html>
