@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync, rmSync } from 'node:fs';
+import { readFileSync, existsSync, rmSync, readdirSync } from 'node:fs';
 import { lines, sentences, speedsIn, claims, unlimited, plans, extract, merge } from '../lib/extract.mjs';
 import { facts, PLAN_KEYS, planSlug } from '../lib/facts.mjs';
 import { photoRows, bufferedSeconds, playback, needMbps, verdicts, icsFor } from '../src/sim.js';
@@ -123,7 +123,7 @@ test('만든 페이지: 첫 HTML에 본문, 제목, 설명, 공유 그림, GenRa
     assert.ok(readFileSync(ogFile).length > 20000, og);
     const src = h.indexOf('>출처: GenRank.com</a>'); // 글자가 끊기지 않게 링크 안에 통째로, 본문 맨 앞에
     assert.ok(src > 0 && src < 3000 && src < h.indexOf('<main>'), `${p}: 출처가 앞쪽에 없음(${src})`);
-    assert.ok(h.indexOf('<main>') < 3000, `${p}: 본문이 너무 뒤에서 시작함`);
+    assert.ok(src < h.lastIndexOf('<style>'), `${p}: 출처가 꾸밈 코드보다 뒤에 있음`);
     if (p !== 'how/index.html') { assert.match(h, /genrank\.com\/ko-kr\/q\//); assert.match(h, /\d+월 \d+일 주/); }
     assert.doesNotMatch(h, /undefined|NaN|\[object/);
   }
@@ -173,9 +173,40 @@ test('화면이 불러오는 자료 파일은 사실에서 나오고, 이번 주
   assert.deepEqual(site.plans, j.plans); assert.equal(site.week, j.week);
   const html = weekBlock(j), now = j.plans.filter(p => p.byWeek[j.week] > 0);
   assert.equal((html.match(/<li>/g) || []).length, now.length);
-  assert.match(html, /genrank\.com\/ko-kr\/q\//);
-  assert.match(weekBlock({ ...j, plans: [] }), /다 쓴 뒤 속도가 적힌 구성이 없습니다/);
+  for (const p of j.plans) assert.ok(QUESTIONS.some(q => p.url === `https://www.genrank.com/ko-kr/q/${q}`), p.url);
+  assert.equal((weekBlock({ ...j, plans: [] }).match(/<li>/g) || []).length, 0);
   assert.ok(readFileSync(new URL('../site/index.html', import.meta.url), 'utf8').includes(html), '첫 HTML에도 같은 목록이 들어 있다');
+});
+
+// 만든 HTML 파일을 모두 읽는다.
+function htmlFiles(dir = new URL('../site/', import.meta.url)) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? htmlFiles(new URL(e.name + '/', dir)) : e.name.endsWith('.html') ? [[decodeURI(dir.pathname.split('/site/')[1]) + e.name, readFileSync(new URL(e.name, dir), 'utf8')]] : []));
+}
+
+test('모든 쪽: 꾸밈은 첫 HTML 안에, 동작은 바깥 파일에, GenRank.com 링크는 실제 질문 주소만', () => {
+  const files = htmlFiles(), ok = new Set(['https://www.genrank.com/ko-kr', ...QUESTIONS.map(q => `https://www.genrank.com/ko-kr/q/${q}`)]);
+  assert.equal(files.length, 23); // 쪽 22개와 없는 주소 안내
+  let links = 0;
+  for (const [p, h] of files) {
+    assert.ok(!h.includes('${'), `${p}: 채우지 않은 자리 글자가 남음`);
+    for (const [, url] of h.matchAll(/href="(https?:\/\/[^"]*genrank\.com[^"]*)"/g)) { assert.ok(ok.has(url), `${p}: ${url}`); links++; }
+    assert.doesNotMatch(h, /<link rel="stylesheet"/, `${p}: 꾸밈이 바깥 파일에 있음`);
+    if (p !== '404.html') assert.match(h, /<style>[^<]*@media \(max-width:340px\)/, `${p}: 작은 화면용 꾸밈이 첫 HTML에 없음`); // 없는 주소 안내는 제 꾸밈 몇 줄만 쓴다
+    assert.doesNotMatch(h, /<script type="module">/, `${p}: 동작 코드가 HTML 안에 있음`);
+  }
+  assert.ok(links > 500, `GenRank.com 링크 ${links}개`);
+  const first = files.find(([p]) => p === 'index.html')[1], app = /<script type="module" src="(app\.js)\?v=\w+"><\/script>/.exec(first);
+  assert.ok(app && first.includes(`<link rel="modulepreload" href="app.js?v=`));
+  const js = readFileSync(new URL('../site/app.js', import.meta.url), 'utf8');
+  assert.ok(js.includes('function loadWeek') && !/^(import|export) /m.test(js), '동작 파일이 한 파일로 묶이지 않음');
+  assert.ok(!js.includes('genrank.com/ko-kr/q/'), '동작 파일이 GenRank.com 주소를 조립함');
+});
+
+test('이번 주 자료의 네 가지 안내(늦음, 빈 결과, 못 받음, 다시 불러오기)가 첫 HTML에 요소로 있다', () => {
+  const h = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
+  for (const s of ['data-state="slow" hidden>응답 파일이 늦게 오고 있습니다.', 'id="week-empty" hidden>이번 주 AI 답에는 다 쓴 뒤 속도가 적힌 구성이 없습니다.', 'data-state="fail" hidden>이번 주 자료를 불러오지 못했습니다(', 'id="week-retry" hidden>다시 불러오기</button>', 'data-state="down" hidden>', 'data-state="loading" hidden>']) assert.ok(h.includes(s), s);
+  const js = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
+  for (const s of ["show('slow')", "show('fail')", "show('down')", "$('#week-empty').hidden ="]) assert.ok(js.includes(s), s);
 });
 
 test('무제한 숫자는 주별 합과 같고, 숫자 옆에 질문 링크가 있다', () => {

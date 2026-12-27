@@ -67,9 +67,10 @@ export function readShare(search) {
 }
 
 // 이번 주 AI 답에 나온 구성 목록. 페이지를 만들 때와, 브라우저가 data/latest.json 을 받았을 때 같은 틀로 그린다.
+// 구성이 하나도 없을 때의 안내는 첫 HTML에 있는 #week-empty 가 맡는다.
 export function weekBlock(j) {
   const day = w => `${Number(w.slice(5, 7))}월 ${Number(w.slice(8))}일`;
   const rows = j.plans.filter(p => p.byWeek[j.week] > 0).sort((a, b) => b.byWeek[j.week] - a.byWeek[j.week]);
-  const list = rows.map(p => `<li><a href="plan/${p.slug}/">${p.label}</a> <b>${p.byWeek[j.week]}편</b>${j.prev ? ` <span class="note">지난주 ${p.byWeek[j.prev] || 0}편</span>` : ''} <a class="note" href="https://www.genrank.com/ko-kr/q/${p.q}">GenRank.com 질문</a></li>`).join('');
-  return `<h3>이번 주(${day(j.week)}) AI 답 ${j.weekAnswers}편에 나온 구성</h3>` + (rows.length ? `<ul class="week">${list}</ul>` : `<p>이번 주 AI 답에는 다 쓴 뒤 속도가 적힌 구성이 없습니다. 지난 주까지의 구성은 아래에 있습니다.</p>`);
+  const list = rows.map(p => `<li><a href="plan/${p.slug}/"><strong>${p.label}</strong><span><b>${p.byWeek[j.week]}편</b>${j.prev ? `, 지난주 ${p.byWeek[j.prev] || 0}편` : ''}</span></a><a class="q" href="${p.url}">GenRank.com 질문</a></li>`).join('');
+  return `<h3>이번 주(${day(j.week)}) AI 답 ${j.weekAnswers}편에 나온 구성</h3><ul class="rows">${list}</ul>`;
 }

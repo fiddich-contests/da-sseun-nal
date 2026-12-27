@@ -9,7 +9,7 @@
 // 매일 06:10(KST)에 .github/workflows/site.yml 이 이 파일을 돌린다. 새 주가 있으면 data/ 를 커밋하고 다시 배포한다.
 import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync, readdirSync } from 'node:fs';
 import { extract, merge } from './lib/extract.mjs';
-import { facts, SPEED_INFO } from './lib/facts.mjs';
+import { facts, SPEED_INFO, qUrl } from './lib/facts.mjs';
 import { pages } from './lib/pages.mjs';
 
 // ---------- 1) 받기: GenRank.com API
@@ -58,7 +58,7 @@ export function latestFile(F, status, error) {
   return {
     source: 'GenRank.com API v2: /runs, /questions/{slug}/results', status, error, checked: new Date().toISOString(),
     week: F.latest, prev: F.prev, through: F.through, answers: F.answers, weekAnswers: F.weekAnswers,
-    plans: F.plans.map(p => ({ key: p.key, slug: p.slug, label: p.label, speed: p.speed, byWeek: p.byWeek, q: p.quotes[0].q })),
+    plans: F.plans.map(p => ({ key: p.key, slug: p.slug, label: p.label, speed: p.speed, byWeek: p.byWeek, url: qUrl(p.quotes[0].q) })),
   };
 }
 
@@ -90,15 +90,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   // 3) 만들기
   const F = facts(data, review), M = json('./data/media.json'), latest = latestFile(F, status, error);
   const src = f => readFileSync(at(`./src/${f}`), 'utf8');
-  const css = src('style.css').replace(/\/\*.*?\*\//gs, '').replace(/\s*\n\s*/g, '').trim();
-  // 동작 스크립트는 첫 HTML 끝에 넣는다. 느린 회선에서 사진 요청에 밀려 늦게 오면 첫 화면이 멈춰 있기 때문이다.
-  const script = (src('sim.js').replace(/^export /gm, '') + src('app.js').replace(/^import .*\n/m, '')).replace(/<\/script/g, '<\\/script');
-  const built = pages({ F, D0: data, R0: review, M, origin: (process.env.SITE_ORIGIN || '').replace(/\/$/, ''), css, script, latest });
+  // 꾸밈(src/style.css)은 모든 쪽의 첫 HTML <style> 에 넣고, 동작(src/sim.js + src/app.js)은 site/app.js 한 파일로 내보낸다.
+  const script = src('sim.js').replace(/^export /gm, '') + src('app.js').replace(/^import .*\n/m, '');
+  const built = pages({ F, D0: data, R0: review, M, origin: (process.env.SITE_ORIGIN || '').replace(/\/$/, ''), css: src('style.css'), script, latest });
 
   rmSync(at('./site/'), { recursive: true, force: true });
   const put = (p, body) => { mkdirSync(at(`./site/${p}`.replace(/[^/]*$/, '')), { recursive: true }); writeFileSync(at(`./site/${p}`), body); };
   for (const [p, body] of built.files) put(p, body);
-  put('style.css', css);
   put('data/latest.json', JSON.stringify(latest));
   for (const f of readdirSync(at('./media/'))) if (/\.(jpg|mp4)$/.test(f)) put(`media/${f}`, readFileSync(at(`./media/${f}`)));
   put('og.png', readFileSync(at('./media/og/first.png')));

@@ -1,6 +1,6 @@
 // 다 쓴 날: 고른 속도로 받았다면 지금까지 도착했을 바이트만큼만 사진과 영상을 보여 준다.
 // 사진은 파일 안 줄마다의 실제 바이트 위치(D.photos[].rows), 영상은 0.1초마다 필요한 바이트(D.videos[].need)를 쓴다.
-import { photoRows, bufferedSeconds, needMbps, verdicts, icsFor, shareQuery, readShare, weekBlock } from './sim.js';
+import { SPEEDS, photoRows, bufferedSeconds, needMbps, verdicts, icsFor, shareQuery, readShare, weekBlock } from './sim.js';
 
 const D = JSON.parse(document.getElementById('d').textContent);
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -12,6 +12,8 @@ const TOTAL = D.photos.reduce((a, p) => a + p.bytes, 0);
 const mb = b => (b / 1e6).toFixed(2) + 'MB';
 const sec = t => t.toFixed(1) + '초';
 const mbps = n => (n >= 10 ? Math.round(n) : n.toFixed(1)) + 'Mbps';
+// 필요한 속도가 1.05처럼 고를 수 있는 속도를 살짝 넘으면 '1.0Mbps가 필요한데 1Mbps는 못 참는다'로 읽히지 않게 둘째 자리까지 올려 적는다
+const needText = n => (SPEEDS.includes(Number(n.toFixed(1))) && n > Number(n.toFixed(1)) ? (Math.ceil(n * 100) / 100).toFixed(2) + 'Mbps' : mbps(n));
 const week = w => `${Number(w.slice(5, 7))}월 ${Number(w.slice(8))}일`;
 
 const tiles = $$('.tiles img'), video = $('.stage video'), clock = $('#clock'), state = $('#state'), hold = $('#hold'), result = $('#result'), verdict = $('#verdict'), why = $('#why');
@@ -113,7 +115,7 @@ function words(r, who) {
   const head = r.waited ? `${who ? who + '은 ' : ''}${LABEL[r.speed]}로 ${sec(r.t)}를 끝까지 기다렸습니다.` : `${who ? who + '은 ' : ''}${sec(r.t)}에 손을 뗐습니다.`;
   const body = r.waited
     ? `${LABEL[r.speed]}는 참는 속도입니다.${who ? '' : r.speed > 0.4 ? ' 더 느린 빨대를 골라 다시 눌러 보세요.' : ''}`
-    : ok.length ? `사진 6장이 그 안에 뜨려면 ${mbps(r.need)}가 필요합니다. ${no.length ? no.join(', ') + '는 못 참고 ' : ''}${ok[0]}부터 참습니다.` : `사진 6장이 그 안에 뜨려면 ${mbps(r.need)}가 필요합니다. 5Mbps도 느리게 느낍니다.`;
+    : ok.length ? `사진 6장이 그 안에 뜨려면 ${needText(r.need)}가 필요합니다. ${no.length ? no.join(', ') + '는 못 참고 ' : ''}${ok[0]}부터 참습니다.` : `사진 6장이 그 안에 뜨려면 ${needText(r.need)}가 필요합니다. 5Mbps도 느리게 느낍니다.`;
   return { head, body, floor: ok[0] || '5Mbps' };
 }
 
@@ -143,12 +145,12 @@ function render(justNow) {
   if (reply) { const w = words(reply, '받은 사람'); html += `<p>${w.head} ${w.body} 아래 요금제는 받은 사람이 참는 속도로 갈랐습니다.</p>`; }
   const saved = Object.entries(store.saved || {});
   if (saved.length) {
-    html += '<h3>담아 둔 구성</h3>' + saved.map(([key, s]) => {
+    html += '<h3>담아 둔 구성</h3><ul class="rows">' + saved.map(([key, s]) => {
       const p = D.plans.find(x => x.key === key); if (!p) return '';
       const now = p.byWeek[D.latest] || 0, then = p.byWeek[s.week] || 0;
-      const moved = s.week === D.latest ? `이번 주(${week(D.latest)}) AI 답 ${now}편에 나왔습니다.` : `이번 주(${week(D.latest)}) AI 답 ${now}편, 담은 주(${week(s.week)})에는 ${then}편이었습니다.`;
-      return `<p><a href="plan/${p.slug}/">${p.label}</a><br><span class="note">${moved}</span></p>`;
-    }).join('');
+      const moved = s.week === D.latest ? `이번 주(${week(D.latest)}) AI 답 ${now}편` : `이번 주(${week(D.latest)}) AI 답 ${now}편, 담은 주(${week(s.week)})에는 ${then}편`;
+      return `<li><a href="plan/${p.slug}/"><strong>${p.label}</strong><span>${moved}</span></a><a class="q" href="${p.url}">GenRank.com 질문</a></li>`;
+    }).join('') + '</ul>';
   }
   result.innerHTML = html;
 
@@ -199,36 +201,34 @@ async function measure(b) {
     if (!res.ok || !res.body) throw new Error(res.status);
     const reader = res.body.getReader(); let bytes = 0; const t0 = performance.now();
     for (;;) { const { done, value } = await reader.read(); if (done) break; bytes += value.length; if (performance.now() - t0 > 5000) { ctl.abort(); break; } }
-    const s = (performance.now() - t0) / 1000, now = bytes * 8 / s / 1e6;
-    if (s < 0.05) throw new Error('too fast');
+    const s = Math.max(0.05, (performance.now() - t0) / 1000), now = bytes * 8 / s / 1e6; // 아주 빠른 회선은 0.05초로 쳐서 낮춰 잡는다
     out.innerHTML = `지금 회선은 약 <b>${mbps(now)}</b>입니다(${mb(bytes)}를 ${sec(s)}에 받음). 다 쓴 날의 1Mbps는 지금의 ${Math.max(1, Math.round(now))}분의 1, 400kbps는 ${Math.max(1, Math.round(now / 0.4))}분의 1입니다.`;
   } catch { out.textContent = '재지 못했습니다. 연결을 확인하고 다시 눌러 주세요.'; }
   b.disabled = false;
 }
 
 // 이번 주 자료: 하루 한 번 GenRank.com API 응답으로 다시 만든 data/latest.json 을 불러와 목록을 그린다.
-// 늦으면 늦다고, 못 받으면 못 받았다고 알리고 다시 불러올 수 있게 한다. 그동안은 페이지를 만들 때의 값이 보인다.
+// 안내 문구(불러오는 중, 늦음, 못 받음, 빈 결과, 그날 API 오류)는 첫 HTML의 #week 안에 있고, 여기서는 보이고 숨기기만 한다.
 async function loadWeek(again) {
-  const box = $('#week-state'), retry = $('#week-retry'), made = `아래는 이 페이지를 만들 때(${week(D.latest)} 주)의 값입니다.`;
-  retry.hidden = true;
-  box.textContent = 'GenRank.com API에서 받아 둔 이번 주 응답을 불러오는 중입니다.';
+  const show = name => { for (const el of $$('#week [data-state]')) el.hidden = el.dataset.state !== name; $('#week-retry').hidden = name !== 'fail'; };
+  show('loading');
   const ctl = new AbortController();
-  const slow = setTimeout(() => { box.textContent = `응답 파일이 늦게 오고 있습니다. ${made}`; }, 4000), stop = setTimeout(() => ctl.abort(), 15000);
+  const slow = setTimeout(() => show('slow'), 4000), stop = setTimeout(() => ctl.abort(), 15000);
   try {
     const res = await fetch(`data/latest.json${again ? '?r=' + Date.now() : ''}`, { cache: 'no-cache', signal: ctl.signal });
     if (!res.ok) throw new Error(`응답 ${res.status}`);
     const j = await res.json();
-    if (!j || !/^\d{4}-\d\d-\d\d$/.test(j.week) || !Array.isArray(j.plans)) throw new Error('자료 형식이 다름');
+    if (!j || !/^\d{4}-\d\d-\d\d$/.test(j.week) || !Array.isArray(j.plans) || !j.plans.every(p => String(p.url).startsWith('https://www.genrank.com/'))) throw new Error('자료 형식이 다름');
     D.latest = j.week; D.plans = j.plans;
     $('#week-body').innerHTML = weekBlock(j);
+    $('#week-empty').hidden = j.plans.some(p => p.byWeek[j.week] > 0);
     const when = new Date(j.checked).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-    box.textContent = j.status === 'error' ? `${when}에 GenRank.com API가 답하지 않았습니다(${j.error}). 그 전에 받아 둔 ${week(j.week)} 주 응답입니다.`
-      : j.status === 'ok' ? `GenRank.com API에서 하루 한 번 받아 둔 응답입니다. ${week(j.week)} 주, 마지막 확인 ${when}.`
-      : `받아 둔 ${week(j.week)} 주 응답으로 만든 화면입니다.`;
+    if (j.status === 'error') { $('#week-down-when').textContent = when; $('#week-down-why').textContent = j.error; show('down'); }
+    else { $('#week-when').textContent = `${week(j.week)} 주${j.status === 'ok' ? `, 마지막 확인 ${when}` : ''}`; show('ok'); }
     render();
   } catch (e) {
-    box.textContent = `이번 주 자료를 불러오지 못했습니다(${e.name === 'AbortError' ? '15초 동안 답이 없음' : e.name === 'TypeError' ? '연결 안 됨' : e.name === 'SyntaxError' ? '자료 형식이 다름' : e.message}). ${made}`;
-    retry.hidden = false;
+    $('#week-why').textContent = e.name === 'AbortError' ? '15초 동안 답이 없음' : e.name === 'TypeError' ? '연결 안 됨' : e.name === 'SyntaxError' ? '자료 형식이 다름' : e.message;
+    show('fail');
   } finally { clearTimeout(slow); clearTimeout(stop); }
 }
 
@@ -259,6 +259,7 @@ const age = (Date.now() - new Date(D.latest + 'T00:00:00+09:00')) / 864e5;
 if (age > 16) $('#fresh').textContent = `새 주 자료를 아직 받지 못했습니다. 마지막 측정 주는 ${week(D.latest)}입니다.`;
 resetHold();
 render();
+document.documentElement.classList.remove('wait');
 start();
 $('#week-retry').addEventListener('click', () => loadWeek(true));
 // 사진이 먼저 오게, 사진을 다 받았거나 3초가 지난 뒤에 부른다
