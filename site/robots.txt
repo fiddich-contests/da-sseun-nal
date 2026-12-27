@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://fiddich-contests.github.io/da-sseun-nal/sitemap.xml

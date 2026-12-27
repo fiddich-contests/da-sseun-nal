@@ -1,15 +1,15 @@
 // 링크를 메신저로 받았을 때 보이는 공유 그림(1200×630)을 만든다. 첫 화면과 속도 네 쪽에 한 장씩.
 // 사진이 그 속도로 3초 동안 받은 만큼만 차 있는 장면을 실제 줄 위치(data/media.json)로 그린다.
-// 실행: node tools/og.mjs   (Chrome, puppeteer-core 필요. 사진이나 영상을 바꿨을 때만 다시 돌린다)
+// 실행: node media/og.mjs   (Chrome, puppeteer-core 필요. 사진이나 영상을 바꿨을 때만 다시 돌린다)
 import { createRequire } from 'node:module';
-import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { photoRows } from '../src/sim.js';
 import { SPEED_INFO } from '../lib/facts.mjs';
 
 const require = createRequire(import.meta.url);
 const puppeteer = require(process.env.PUPPETEER_CORE || '../../video/hf-cli/node_modules/puppeteer-core');
-const site = fileURLToPath(new URL('../site/', import.meta.url));
+const dir = fileURLToPath(new URL('./', import.meta.url)); // 이 폴더(media/)
 const M = JSON.parse(readFileSync(new URL('../data/media.json', import.meta.url)));
 const total = M.photos.reduce((a, p) => a + p.bytes, 0);
 const SPEEDS = [0.4, 1, 3, 5], AT = 3; // 3초 시점
@@ -17,7 +17,7 @@ const SPEEDS = [0.4, 1, 3, 5], AT = 3; // 3초 시점
 function html(speed) {
   const rows = photoRows(M.photos, AT * speed * 125000), all = total / (speed * 125000);
   const done = all <= AT;
-  const tiles = M.photos.map((p, i) => `<img src="media/${p.file}" style="clip-path:inset(0 0 ${(1 - rows[i]) * 100}% 0)">`).join('');
+  const tiles = M.photos.map((p, i) => `<img src="${p.file}" style="clip-path:inset(0 0 ${(1 - rows[i]) * 100}% 0)">`).join('');
   const straws = SPEEDS.map(v => `<div class="${v === speed ? 'on' : ''}"><i style="width:${Math.sqrt(v) * 14}px"></i>${SPEED_INFO[v].label}</div>`).join('');
   return `<!doctype html><meta charset="utf-8"><style>
 *{box-sizing:border-box;margin:0}
@@ -46,16 +46,15 @@ p b{color:#14181c}
 }
 
 const browser = await puppeteer.launch({ executablePath: process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
-const tmp = site + '_og.html';
+const tmp = dir + '_og.html';
 try {
   const page = await browser.newPage();
   await page.setViewport({ width: 1200, height: 630, deviceScaleFactor: 1 });
-  for (const [speed, out] of [[1, 'og.png'], ...SPEEDS.map(v => [v, `speed/${SPEED_INFO[v].slug}/og.png`])]) {
-    writeFileSync(tmp, html(speed)); // 사진을 상대 주소로 읽도록 site 안에 잠깐 둔다
+  for (const [speed, out] of [[1, 'og/first.png'], ...SPEEDS.map(v => [v, `og/${SPEED_INFO[v].slug}.png`])]) { // build.mjs 가 og.png, speed/<속도>/og.png 로 옮긴다
+    writeFileSync(tmp, html(speed)); // 사진을 상대 주소로 읽도록 이 폴더에 잠깐 둔다
     await page.goto('file://' + tmp, { waitUntil: 'load' });
     await page.evaluate(() => Promise.all([...document.images].map(i => i.decode())));
-    mkdirSync(new URL('.', new URL(out, new URL('../site/', import.meta.url))), { recursive: true });
-    await page.screenshot({ path: site + out });
+    await page.screenshot({ path: dir + out });
     console.log(out);
   }
 } finally { await browser.close(); rmSync(tmp, { force: true }); }

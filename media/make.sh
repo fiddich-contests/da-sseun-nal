@@ -1,11 +1,11 @@
 #!/bin/zsh
 # 체험용 사진 6장과 영상 3개를 원본 영상에서 만든다. 원본은 저장소에 넣지 않는다.
-# 쓰는 법: SRC=<원본 폴더> tools/media.sh [video]      (ffmpeg, cjpeg 필요)
-# 사진이나 영상을 바꾸려면 아래 목록의 파일, 시각, 자를 곳만 고치고 다시 돌린 뒤 node media-map.mjs 와 npm run build 를 한다.
+# 쓰는 법: SRC=<원본 폴더> media/make.sh [video]      (ffmpeg, cjpeg 필요)
+# 사진이나 영상을 바꾸려면 아래 목록의 파일, 시각, 자를 곳만 고치고 다시 돌린 뒤 node lib/media-map.mjs, node media/og.mjs, npm run build 를 한다.
 set -e
 cd "$(dirname "$0")/.."
 : ${SRC:?원본 폴더를 SRC 로 주세요}
-O=site/media; T=$(mktemp -d); mkdir -p $O
+O=media; T=$(mktemp -d); mkdir -p $O
 FIT="crop='min(iw,ih*1.2)':'min(ih,iw/1.2)'"   # 가로 6, 세로 5 로 가운데를 자른다
 
 # 번호, 원본, 장면 시각(초), 자를 곳. 한 줄씩 차오르게 하려고 줄마다 다시 시작 표시를 넣는다(-restart 1).

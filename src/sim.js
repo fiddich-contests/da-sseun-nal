@@ -65,3 +65,11 @@ export function readShare(search) {
   const b = Number(q.get('b'));
   return { t: Math.round(t * 10) / 10, speed, waited: q.get('w') === '1', back: q.has('b') && b >= 0.3 && b <= 600 ? Math.round(b * 10) / 10 : null };
 }
+
+// 이번 주 AI 답에 나온 구성 목록. 페이지를 만들 때와, 브라우저가 data/latest.json 을 받았을 때 같은 틀로 그린다.
+export function weekBlock(j) {
+  const day = w => `${Number(w.slice(5, 7))}월 ${Number(w.slice(8))}일`;
+  const rows = j.plans.filter(p => p.byWeek[j.week] > 0).sort((a, b) => b.byWeek[j.week] - a.byWeek[j.week]);
+  const list = rows.map(p => `<li><a href="plan/${p.slug}/">${p.label}</a> <b>${p.byWeek[j.week]}편</b>${j.prev ? ` <span class="note">지난주 ${p.byWeek[j.prev] || 0}편</span>` : ''} <a class="note" href="https://www.genrank.com/ko-kr/q/${p.q}">GenRank.com 질문</a></li>`).join('');
+  return `<h3>이번 주(${day(j.week)}) AI 답 ${j.weekAnswers}편에 나온 구성</h3>` + (rows.length ? `<ul class="week">${list}</ul>` : `<p>이번 주 AI 답에는 다 쓴 뒤 속도가 적힌 구성이 없습니다. 지난 주까지의 구성은 아래에 있습니다.</p>`);
+}

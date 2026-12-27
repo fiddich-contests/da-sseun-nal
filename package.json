@@ -3,13 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "collect": "node collect.mjs",
-    "extract": "node extract.mjs",
-    "review": "node extract.mjs review",
     "build": "node build.mjs",
-    "update": "node collect.mjs && node extract.mjs && node build.mjs",
+    "review": "node build.mjs review",
     "test": "node --test test/*.test.js",
-    "start": "node tools/serve.mjs",
-    "shots": "node tools/shots.mjs"
+    "start": "node lib/serve.mjs"
   }
 }

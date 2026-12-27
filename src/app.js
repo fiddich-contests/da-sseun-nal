@@ -1,6 +1,6 @@
 // 다 쓴 날: 고른 속도로 받았다면 지금까지 도착했을 바이트만큼만 사진과 영상을 보여 준다.
 // 사진은 파일 안 줄마다의 실제 바이트 위치(D.photos[].rows), 영상은 0.1초마다 필요한 바이트(D.videos[].need)를 쓴다.
-import { photoRows, bufferedSeconds, needMbps, verdicts, icsFor, shareQuery, readShare } from './sim.js';
+import { photoRows, bufferedSeconds, needMbps, verdicts, icsFor, shareQuery, readShare, weekBlock } from './sim.js';
 
 const D = JSON.parse(document.getElementById('d').textContent);
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -206,6 +206,32 @@ async function measure(b) {
   b.disabled = false;
 }
 
+// 이번 주 자료: 하루 한 번 GenRank.com API 응답으로 다시 만든 data/latest.json 을 불러와 목록을 그린다.
+// 늦으면 늦다고, 못 받으면 못 받았다고 알리고 다시 불러올 수 있게 한다. 그동안은 페이지를 만들 때의 값이 보인다.
+async function loadWeek(again) {
+  const box = $('#week-state'), retry = $('#week-retry'), made = `아래는 이 페이지를 만들 때(${week(D.latest)} 주)의 값입니다.`;
+  retry.hidden = true;
+  box.textContent = 'GenRank.com API에서 받아 둔 이번 주 응답을 불러오는 중입니다.';
+  const ctl = new AbortController();
+  const slow = setTimeout(() => { box.textContent = `응답 파일이 늦게 오고 있습니다. ${made}`; }, 4000), stop = setTimeout(() => ctl.abort(), 15000);
+  try {
+    const res = await fetch(`data/latest.json${again ? '?r=' + Date.now() : ''}`, { cache: 'no-cache', signal: ctl.signal });
+    if (!res.ok) throw new Error(`응답 ${res.status}`);
+    const j = await res.json();
+    if (!j || !/^\d{4}-\d\d-\d\d$/.test(j.week) || !Array.isArray(j.plans)) throw new Error('자료 형식이 다름');
+    D.latest = j.week; D.plans = j.plans;
+    $('#week-body').innerHTML = weekBlock(j);
+    const when = new Date(j.checked).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    box.textContent = j.status === 'error' ? `${when}에 GenRank.com API가 답하지 않았습니다(${j.error}). 그 전에 받아 둔 ${week(j.week)} 주 응답입니다.`
+      : j.status === 'ok' ? `GenRank.com API에서 하루 한 번 받아 둔 응답입니다. ${week(j.week)} 주, 마지막 확인 ${when}.`
+      : `받아 둔 ${week(j.week)} 주 응답으로 만든 화면입니다.`;
+    render();
+  } catch (e) {
+    box.textContent = `이번 주 자료를 불러오지 못했습니다(${e.name === 'AbortError' ? '15초 동안 답이 없음' : e.name === 'TypeError' ? '연결 안 됨' : e.name === 'SyntaxError' ? '자료 형식이 다름' : e.message}). ${made}`;
+    retry.hidden = false;
+  } finally { clearTimeout(slow); clearTimeout(stop); }
+}
+
 function setSpeed(v) { st.speed = v; select('.straws', 'speed', v); verdict.hidden = true; render(); start(); }
 function setItem(i) { st.item = i; select('.items', 'item', i); verdict.hidden = true; start(); }
 
@@ -234,3 +260,6 @@ if (age > 16) $('#fresh').textContent = `새 주 자료를 아직 받지 못했�
 resetHold();
 render();
 start();
+$('#week-retry').addEventListener('click', () => loadWeek(true));
+// 사진이 먼저 오게, 사진을 다 받았거나 3초가 지난 뒤에 부른다
+Promise.race([new Promise(r => addEventListener('load', r)), new Promise(r => setTimeout(r, 3000))]).then(() => loadWeek(false));

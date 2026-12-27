@@ -1,4 +1,4 @@
-# 새 측정 주를 받아 사이트를 다시 만들고 GitHub Pages에 올린다.
+# 매일 GenRank.com API에서 새 측정 주를 확인해 사이트를 다시 만들고 GitHub Pages에 올린다. site/ 는 저장소에 넣지 않고 여기서 만든다.
 # 필요한 것: 저장소 비밀값 GENRANK_API_KEY, 저장소 변수 SITE_ORIGIN(예: https://이름.github.io/저장소), Pages 원본을 GitHub Actions로.
 name: site
 on:
@@ -25,21 +25,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: 새 주 받기
-        if: github.event_name != 'push'
+      # build.mjs 한 파일이 GenRank.com API에서 새 주를 받고, 문장을 뽑고, site/ 를 만든다
+      - name: 새 주 받고 페이지 만들기
         env:
           GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
-        run: node collect.mjs && node extract.mjs
-      - name: 페이지 만들기
-        env:
           SITE_ORIGIN: ${{ vars.SITE_ORIGIN }}
         run: node build.mjs && npm test
-      - name: 바뀐 자료 남기기
-        if: github.event_name != 'push'
+      - name: 새 주가 왔으면 뽑은 자료만 남기기
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data site
+          git add data
           if ! git diff --cached --quiet; then git commit -m "새 측정 주 반영" && git push; fi
       - uses: actions/upload-pages-artifact@v3
         with:

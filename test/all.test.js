@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { lines, sentences, speedsIn, claims, unlimited, plans } from '../lib/extract.mjs';
+import { readFileSync, existsSync, rmSync } from 'node:fs';
+import { lines, sentences, speedsIn, claims, unlimited, plans, extract, merge } from '../lib/extract.mjs';
 import { facts, PLAN_KEYS, planSlug } from '../lib/facts.mjs';
 import { photoRows, bufferedSeconds, playback, needMbps, verdicts, icsFor } from '../src/sim.js';
-import { completedWeeks, get } from '../collect.mjs';
-import { merge } from '../extract.mjs';
-import { jpegRows } from '../media-map.mjs';
+import { completedWeeks, genrank, collect, latestFile, API, QUESTIONS } from '../build.mjs';
+import { jpegRows } from '../lib/media-map.mjs';
+import { weekBlock } from '../src/sim.js';
 
 const json = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const D = json('../data/answers.json'), R = json('../data/review.json'), M = json('../data/media.json');
@@ -42,6 +42,8 @@ test('요금제 구성을 뽑는다', () => {
   assert.deepEqual(k('데이터 2GB + 소진 후 400Kbps'), ['2GB+400kbps']);
   assert.deepEqual(k('| KT망 | 25,000원 | 100GB | 5Mbps |'), ['100GB+5Mbps']);
   assert.deepEqual(k('4.5GB ~ 7GB + 1Mbps'), []);
+  assert.deepEqual(k('이지모바일 100GB+5Mbps(월 9,900원)'), ['100GB+5Mbps']); // 사업자 이름 끝의 '일'은 '매일'이 아니다
+  assert.deepEqual(k('LG헬로모바일 11GB+일 2GB+3Mbps'), ['11GB+일2GB+3Mbps']);
 });
 
 test('화면 숫자는 사람이 확정한 문장만 센다', () => {
@@ -67,8 +69,7 @@ test('받은 바이트만큼만 사진 줄이 보인다', () => {
 });
 
 test('실제 파일의 줄 위치를 다시 재도 같다', () => {
-  const f = new URL('../site/media/photo-1.jpg', import.meta.url);
-  if (!existsSync(f)) return;
+  const f = new URL('../media/photo-1.jpg', import.meta.url);
   assert.deepEqual(jpegRows(readFileSync(f)).rows, M.photos[0].rows);
 });
 
@@ -99,28 +100,30 @@ test('달력 파일은 할인이 끝나는 달 1일의 일주일 전이다', () 
 test('끝난 전국 한국어 주만 고르고, 새 주만 합친다', () => {
   const runs = [{ week_start: '2026-12-20', scope: 'national', language: 'ko', status: 'completed' }, { week_start: '2026-12-27', scope: 'national', language: 'ko', status: 'running' }, { week_start: '2026-12-20', scope: 'regional', language: 'ko', status: 'completed' }];
   assert.deepEqual(completedWeeks(runs), ['2026-12-20']);
-  const old = { weeks: ['a'], questions: {}, models: {}, answers: [{ week: 'a' }], claims: [{ a: 'q|a|m' }], plans: [] };
-  const fresh = { weeks: ['b'], questions: {}, models: {}, answers: [{ week: 'b' }], claims: [], plans: [{ a: 'q|b|m' }] };
+  const old = { weeks: ['b'], questions: {}, models: {}, answers: [{ id: 'q|b|m', week: 'b' }], claims: [{ a: 'q|b|m' }], plans: [] };
+  const fresh = { weeks: ['a'], questions: {}, models: {}, answers: [{ id: 'q|a|m', week: 'a' }], claims: [], plans: [{ a: 'q|a|m' }] };
   const m = merge(old, fresh);
-  assert.deepEqual([m.weeks, m.answers.length, m.claims.length, m.plans.length], [['a', 'b'], 2, 1, 1]);
+  assert.deepEqual([m.weeks, m.answers.map(a => a.week), m.claims.length, m.plans.length], [['a', 'b'], ['a', 'b'], 1, 1]); // 받은 차례와 상관없이 주 순서
 });
 
 test('API가 바쁘면 기다렸다 다시 받고, 키가 없으면 알린다', async () => {
   let n = 0;
   const fetchFn = async () => (++n < 2 ? { status: 429, ok: false, headers: new Map([['retry-after', '1']]) } : { status: 200, ok: true, json: async () => ({ ok: 1 }) });
-  assert.deepEqual(await get('/runs', { key: 'k', fetchFn, wait: async () => {} }), { ok: 1 });
-  await assert.rejects(get('/runs', { key: '' }), /GENRANK_API_KEY/);
-  await assert.rejects(get('/x', { key: 'k', fetchFn: async () => ({ status: 404, ok: false, headers: new Map() }) }), /API 404/);
+  assert.deepEqual(await genrank('/runs', { key: 'k', fetchFn, wait: async () => {} }), { ok: 1 });
+  await assert.rejects(genrank('/runs', { key: '' }), /GENRANK_API_KEY/);
+  await assert.rejects(genrank('/x', { key: 'k', fetchFn: async () => ({ status: 404, ok: false, headers: new Map() }) }), /API 404/);
 });
 
 test('만든 페이지: 첫 HTML에 본문, 제목, 설명, 공유 그림, GenRank 링크와 측정 주가 있다', () => {
-  for (const p of ['index.html', 'speed/3mbps/index.html', 'plan/15gb-3mbps/index.html', 'q/telecom-best-general-4/index.html', 'how/index.html']) {
+  for (const p of ['index.html', 'speed/3mbps/index.html', 'plan/15gb-3mbps/index.html', 'q/telecom-best-general-4/index.html', 'unlimited/index.html', 'how/index.html']) {
     const h = readFileSync(new URL('../site/' + p, import.meta.url), 'utf8');
     assert.match(h, /<title>[^<]{10,}<\/title>/); assert.match(h, /name="description" content="[^"]{30,}/); assert.match(h, /property="og:image"/);
     const og = /property="og:image" content="([^"]+)"/.exec(h)[1]; // 가리키는 그림 파일이 실제로 있어야 한다(배포 주소가 붙어 있어도 site 안의 같은 파일)
     const ogFile = new URL('../site/' + /((?:speed\/[^/]+\/)?og\.png)$/.exec(og)[1], import.meta.url);
     assert.ok(readFileSync(ogFile).length > 20000, og);
-    assert.match(h, /출처: <a href="https:\/\/www\.genrank\.com/);
+    const src = h.indexOf('>출처: GenRank.com</a>'); // 글자가 끊기지 않게 링크 안에 통째로, 본문 맨 앞에
+    assert.ok(src > 0 && src < 3000 && src < h.indexOf('<main>'), `${p}: 출처가 앞쪽에 없음(${src})`);
+    assert.ok(h.indexOf('<main>') < 3000, `${p}: 본문이 너무 뒤에서 시작함`);
     if (p !== 'how/index.html') { assert.match(h, /genrank\.com\/ko-kr\/q\//); assert.match(h, /\d+월 \d+일 주/); }
     assert.doesNotMatch(h, /undefined|NaN|\[object/);
   }
@@ -138,4 +141,48 @@ test('보내는 주소는 값만으로 결과를 옮기고, 이상한 값은 버
 test('구성 목록은 마지막으로 나온 주를 안다', () => {
   const f = facts(D, R);
   for (const p of f.plans) { assert.ok(p.byWeek[p.lastWeek] > 0); assert.ok(f.weeks.filter(w => w > p.lastWeek).every(w => p.byWeek[w] === 0)); }
+});
+
+test('줄기 파일 하나에 API 호출, 뽑기, 만들기가 이어진다', () => {
+  const b = readFileSync(new URL('../build.mjs', import.meta.url), 'utf8');
+  assert.ok(Buffer.byteLength(b) < 8192, 'build.mjs 가 8KB를 넘음');
+  for (const s of ["'https://www.genrank.com/api/v2'", 'Authorization: `Bearer ${key}`', "genrank('/runs?language=ko'", '/questions/${slug}/results?language=ko&week=${week}', 'merge(data, extract(raw))', 'pages({']) assert.ok(b.includes(s), s);
+  assert.equal(API, 'https://www.genrank.com/api/v2'); assert.equal(QUESTIONS.length, 5);
+  assert.ok(!existsSync(new URL('../collect.mjs', import.meta.url)), '받는 코드는 build.mjs 한 곳에만 둔다');
+});
+
+test('API 응답 모양에서 바로 답, 속도 문장, 구성을 뽑는다', async () => {
+  const res = { week_start: '2027-01-03', question: { slug: 'q1', text: '질문' }, models: [{ model_id: 'm', name: 'AI' }],
+    responses: [{ status: 'ok', model_id: 'm', entities: [{ name: '가나모바일' }], response_text: '- 가나모바일 15GB + 3Mbps: 유튜브 720p 시청 가능\n데이터 무제한 요금제도 있어요.' }, { status: 'error', model_id: 'x', entities: [], response_text: null }] };
+  const d = extract([res]);
+  assert.deepEqual([d.weeks, d.answers.length, d.claims.map(c => [c.speed, c.quality.join()]), d.plans.map(p => [p.key, p.brand])], [['2027-01-03'], 1, [[3, '720']], [['15GB+3Mbps', '가나모바일']]]);
+  // 받기: 끝난 주 목록 → 없는 주만 질문마다 한 번씩
+  const calls = [], cache = f => new URL(`../.cache/raw/${f}_1999-01-03.json`, import.meta.url);
+  const fetchFn = async url => { calls.push(url.replace(API, '')); return { status: 200, ok: true, json: async () => (url.includes('/runs') ? { runs: [{ week_start: '1999-01-03', scope: 'national', language: 'ko', status: 'completed' }, { week_start: '2026-12-27', scope: 'national', language: 'ko', status: 'completed' }] } : res) }; };
+  try {
+    const raw = await collect(['2026-12-27'], false, { key: 'k', fetchFn, wait: async () => {} });
+    assert.deepEqual(calls, ['/runs?language=ko', ...QUESTIONS.map(q => `/questions/${q}/results?language=ko&week=1999-01-03`)]);
+    assert.equal(raw.length, 5);
+  } finally { for (const q of QUESTIONS) rmSync(cache(q), { force: true }); }
+});
+
+test('화면이 불러오는 자료 파일은 사실에서 나오고, 이번 주 목록은 그 파일로 그린다', () => {
+  const f = facts(D, R), j = latestFile(f, 'ok');
+  assert.deepEqual([j.week, j.answers, j.plans.length, j.status], [f.latest, f.answers, PLAN_KEYS.length, 'ok']);
+  const site = JSON.parse(readFileSync(new URL('../site/data/latest.json', import.meta.url), 'utf8'));
+  assert.deepEqual(site.plans, j.plans); assert.equal(site.week, j.week);
+  const html = weekBlock(j), now = j.plans.filter(p => p.byWeek[j.week] > 0);
+  assert.equal((html.match(/<li>/g) || []).length, now.length);
+  assert.match(html, /genrank\.com\/ko-kr\/q\//);
+  assert.match(weekBlock({ ...j, plans: [] }), /다 쓴 뒤 속도가 적힌 구성이 없습니다/);
+  assert.ok(readFileSync(new URL('../site/index.html', import.meta.url), 'utf8').includes(html), '첫 HTML에도 같은 목록이 들어 있다');
+});
+
+test('무제한 숫자는 주별 합과 같고, 숫자 옆에 질문 링크가 있다', () => {
+  const f = facts(D, R), w = Object.values(f.unlimited.byWeek);
+  assert.equal(w.reduce((a, x) => a + x.said, 0), f.unlimited.said);
+  assert.equal(w.reduce((a, x) => a + x.noSpeed, 0), f.unlimited.noSpeed.length);
+  const h = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
+  assert.match(h, new RegExp(`${f.unlimited.said}편 중 ${f.unlimited.noSpeed.length}편</b>`));
+  assert.ok((h.match(/class="src">이 숫자를 센 GenRank\.com 질문: <a href="https:\/\/www\.genrank\.com\/ko-kr\/q\//g) || []).length >= 6);
 });
