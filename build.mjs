@@ -5,7 +5,7 @@
 //
 // node build.mjs          GENRANK_API_KEY 가 있으면 새 주를 받고, 없으면 받아 둔 자료로만 만든다
 // node build.mjs --all    가진 주까지 모두 다시 뽑는다(.cache/raw/ 에 없는 응답만 다시 받는다)
-// node build.mjs review   아직 읽어 확인하지 않은 문장을 찍는다
+// node build.mjs review   아직 읽어 확인하지 않은 문장과 답을 찍는다
 // 매일 06:10(KST)에 .github/workflows/site.yml 이 이 파일을 돌린다. 새 주가 있으면 data/ 를 커밋하고 다시 배포한다.
 import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync, readdirSync } from 'node:fs';
 import { extract, merge } from './lib/extract.mjs';
@@ -67,6 +67,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const review = json('./data/review.json'), all = process.argv.includes('--all');
   if (process.argv[2] === 'review') {
     for (const c of data.claims) if (!(c.id in review.claims)) console.log([c.id, c.speed, c.rule, c.video ? 'V' : '-', c.quality.join('/') || '-', c.a, c.text].join('\t'));
+    // 속도를 적은 답 가운데 아직 통째로 읽지 않은 것. 읽고 review.runout 에 d(며칠에 다 쓰는지 말함), u(사용량을 말함)를 적는다.
+    for (const a of data.answers) if (a.withSpeed && !(a.id in review.runout)) console.log(['runout', a.id, qUrl(a.q), ...(a.days || [])].join('\t'));
     process.exit(0);
   }
 
@@ -101,5 +103,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   for (const f of readdirSync(at('./media/'))) if (/\.(jpg|mp4)$/.test(f)) put(`media/${f}`, readFileSync(at(`./media/${f}`)));
   put('og.png', readFileSync(at('./media/og/first.png')));
   for (const s of Object.values(SPEED_INFO)) put(`speed/${s.slug}/og.png`, readFileSync(at(`./media/og/${s.slug}.png`)));
+  for (const p of F.plans) put(`plan/${p.slug}/og.png`, readFileSync(at(`./media/og/plan-${p.slug}.png`)));
+  put('days/og.png', readFileSync(at('./media/og/days.png')));
   console.log(`페이지 ${built.pages.length}개, 측정 주 ${F.latest}, 확정 문장 기준 ${F.through}, API 확인 ${status}`);
 }

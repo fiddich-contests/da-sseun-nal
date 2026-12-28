@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, rmSync, readdirSync } from 'node:fs';
 import { lines, sentences, speedsIn, claims, unlimited, plans, extract, merge } from '../lib/extract.mjs';
-import { facts, PLAN_KEYS, planSlug } from '../lib/facts.mjs';
-import { photoRows, bufferedSeconds, playback, needMbps, verdicts, icsFor } from '../src/sim.js';
+import { facts, PLAN_KEYS, planSlug, planLabel, USAGE, usageGb } from '../lib/facts.mjs';
+import { photoRows, bufferedSeconds, playback, needMbps, verdicts, icsFor, planParts, monthOf, monthsFrom, readUse, runOut, runOutWords, calendar, dayIcs, pickPlan } from '../src/sim.js';
 import { completedWeeks, genrank, collect, latestFile, API, QUESTIONS } from '../build.mjs';
 import { jpegRows } from '../lib/media-map.mjs';
 import { weekBlock } from '../src/sim.js';
@@ -115,11 +115,11 @@ test('API가 바쁘면 기다렸다 다시 받고, 키가 없으면 알린다', 
 });
 
 test('만든 페이지: 첫 HTML에 본문, 제목, 설명, 공유 그림, GenRank 링크와 측정 주가 있다', () => {
-  for (const p of ['index.html', 'speed/3mbps/index.html', 'plan/15gb-3mbps/index.html', 'q/telecom-best-general-4/index.html', 'unlimited/index.html', 'how/index.html']) {
+  for (const p of ['index.html', 'speed/3mbps/index.html', 'plan/15gb-3mbps/index.html', 'q/telecom-best-general-4/index.html', 'unlimited/index.html', 'days/index.html', 'how/index.html']) {
     const h = readFileSync(new URL('../site/' + p, import.meta.url), 'utf8');
     assert.match(h, /<title>[^<]{10,}<\/title>/); assert.match(h, /name="description" content="[^"]{30,}/); assert.match(h, /property="og:image"/);
     const og = /property="og:image" content="([^"]+)"/.exec(h)[1]; // 가리키는 그림 파일이 실제로 있어야 한다(배포 주소가 붙어 있어도 site 안의 같은 파일)
-    const ogFile = new URL('../site/' + /((?:speed\/[^/]+\/)?og\.png)$/.exec(og)[1], import.meta.url);
+    const ogFile = new URL('../site/' + /((?:(?:speed|plan)\/[^/]+\/|days\/)?og\.png)$/.exec(og)[1], import.meta.url);
     assert.ok(readFileSync(ogFile).length > 20000, og);
     const src = h.indexOf('>출처: GenRank.com</a>'); // 글자가 끊기지 않게 링크 안에 통째로, 본문 맨 앞에
     assert.ok(src > 0 && src < 3000 && src < h.indexOf('<main>'), `${p}: 출처가 앞쪽에 없음(${src})`);
@@ -185,7 +185,7 @@ function htmlFiles(dir = new URL('../site/', import.meta.url)) {
 
 test('모든 쪽: 꾸밈은 첫 HTML 안에, 동작은 바깥 파일에, GenRank.com 링크는 실제 질문 주소만', () => {
   const files = htmlFiles(), ok = new Set(['https://www.genrank.com/ko-kr', ...QUESTIONS.map(q => `https://www.genrank.com/ko-kr/q/${q}`)]);
-  assert.equal(files.length, 23); // 쪽 22개와 없는 주소 안내
+  assert.equal(files.length, 24); // 쪽 23개와 없는 주소 안내
   let links = 0;
   for (const [p, h] of files) {
     assert.ok(!h.includes('${'), `${p}: 채우지 않은 자리 글자가 남음`);
@@ -195,6 +195,16 @@ test('모든 쪽: 꾸밈은 첫 HTML 안에, 동작은 바깥 파일에, GenRank
     assert.doesNotMatch(h, /<script type="module">/, `${p}: 동작 코드가 HTML 안에 있음`);
   }
   assert.ok(links > 500, `GenRank.com 링크 ${links}개`);
+  // 공유 그림: 첫 화면 1, 속도 4, 구성 10, 며칠 쪽 1. 가리키는 파일이 모두 있고, 제목과 설명은 쪽마다 다르다
+  const ogs = new Set(), titles = new Set(), descs = new Set();
+  for (const [p, h] of files) {
+    if (p === '404.html') continue;
+    const og = /((?:(?:speed|plan)\/[^/]+\/|days\/)?og\.png)$/.exec(/property="og:image" content="([^"]+)"/.exec(h)[1])[1];
+    assert.ok(existsSync(new URL('../site/' + og, import.meta.url)), `${p}: ${og}`);
+    if (/^(speed|plan|days)\//.test(p)) assert.equal(og, p.replace('index.html', 'og.png'), `${p}: 제 공유 그림이 아님`);
+    ogs.add(og); titles.add(/<title>([^<]+)/.exec(h)[1]); descs.add(/name="description" content="([^"]+)/.exec(h)[1]);
+  }
+  assert.deepEqual([ogs.size, titles.size, descs.size], [16, files.length - 1, files.length - 1]);
   const first = files.find(([p]) => p === 'index.html')[1], app = /<script type="module" src="(app\.js)\?v=\w+"><\/script>/.exec(first);
   assert.ok(app && first.includes(`<link rel="modulepreload" href="app.js?v=`));
   const js = readFileSync(new URL('../site/app.js', import.meta.url), 'utf8');
@@ -216,4 +226,108 @@ test('무제한 숫자는 주별 합과 같고, 숫자 옆에 질문 링크가 �
   const h = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
   assert.match(h, new RegExp(`${f.unlimited.said}편 중 ${f.unlimited.noSpeed.length}편</b>`));
   assert.ok((h.match(/class="src">이 숫자를 센 GenRank\.com 질문: <a href="https:\/\/www\.genrank\.com\/ko-kr\/q\//g) || []).length >= 6);
+});
+
+const P = key => ({ key, label: planLabel(key) });
+
+test('다 쓰는 날: 한 달 사용량을 날 수로 나눠 기본 데이터가 바닥나는 날을 낸다', () => {
+  for (const k of PLAN_KEYS) assert.ok(planParts(k), k); // 화면에 싣는 구성은 모두 읽힌다
+  assert.deepEqual(planParts('11GB+일2GB+3Mbps'), { base: 11, daily: 2, speed: 3 });
+  assert.deepEqual(planParts('2GB+400kbps'), { base: 2, daily: 0, speed: 0.4 });
+  assert.equal(planParts('일2GB+3Mbps'), null);
+  // 통계의 휴대폰 평균(25.6GB)으로 1월(31일)에 15GB를 쓰면 19일에 다 쓰고 12일이 남는다
+  const w = runOutWords(P('15GB+3Mbps'), usageGb(USAGE.mb[0][1]), '2027-01');
+  assert.equal(usageGb(26196), 25.6);
+  assert.deepEqual([w.out, w.slowFrom, w.slowDays], [19, 19, 13]);
+  assert.equal(`${w.head} ${w.tail}`, '15GB + 다 쓰면 3Mbps는 1월 19일에 다 씁니다. 남은 12일은 3Mbps입니다.');
+  // 다 쓰지 않는 달, 0GB
+  assert.equal(runOut({ base: 15, daily: 0 }, 0, 31).out, 0);
+  assert.match(runOutWords(P('100GB+5Mbps'), 25.6, '2027-01').head, /1월에 다 쓰지 않습니다/);
+  assert.match(runOutWords(P('7GB+1Mbps'), 6.99, '2027-04').tail, /10MB 남고/);
+  // 말일: 딱 맞게 다 쓰면 느려지는 날이 없고, 조금 넘으면 그날만 느려진다
+  const even = runOutWords(P('15GB+3Mbps'), 15, '2027-02'), over = runOutWords(P('15GB+3Mbps'), 15.5, '2027-02');
+  assert.deepEqual([even.out, even.slowDays, over.out, over.slowDays], [28, 0, 28, 1]);
+  assert.match(even.head, /2월 28일, 말일에 딱 맞게 다 씁니다/); assert.match(over.tail, /그날 남은 시간만 3Mbps/);
+  // 아주 큰 값은 1일에 다 쓰고, 윤년 2월은 29일이다
+  const big = runOutWords(P('2GB+400kbps'), 9999, '2028-02');
+  assert.deepEqual([big.out, big.days, big.slowDays], [1, 29, 29]);
+  assert.equal(big.tail, '남은 28일은 400kbps입니다.');
+  assert.deepEqual([monthOf('2027-02').days, monthOf('2028-02').days, monthOf('2027-12').days, monthOf('2027-01').first], [28, 29, 31, 5]);
+});
+
+test('매일 주는 데이터가 있는 구성은 기본 데이터를 다 쓴 날부터 그만큼을 먼저 쓴다', () => {
+  // 하루 1.94GB(31일에 60GB)는 매일 2GB 안이라 느려지지 않는다
+  const ok = runOutWords(P('11GB+일2GB+3Mbps'), 60, '2027-01');
+  assert.deepEqual([ok.out, ok.slowDays], [6, 0]); assert.match(ok.tail, /느려지는 날이 없습니다/);
+  // 하루 3.2GB(31일에 100GB)는 4일에 기본 11GB를 다 쓰고 5일부터 날마다 2GB 뒤에 느려진다
+  const slow = runOutWords(P('11GB+일2GB+3Mbps'), 100, '2027-01');
+  assert.deepEqual([slow.out, slow.slowFrom, slow.slowDays], [4, 5, 27]);
+  assert.ok(Math.abs(slow.fill[3] - 1) < 1e-9 && Math.abs(slow.fill[4] - 2 / (100 / 31)) < 1e-9); // 4일은 남은 기본과 그날 2GB로 채우고, 5일은 2GB만 제 속도
+  assert.equal(slow.tail, '5일부터 27일 동안은 매일 2GB를 쓴 뒤에 3Mbps입니다.');
+});
+
+test('입력 값과 달 목록: 이상한 값은 버리고, 달은 한국 시각으로 센다', () => {
+  for (const bad of ['', ' ', 'abc', '-1', '99999', null, undefined]) assert.equal(readUse(bad), null, String(bad));
+  assert.deepEqual([readUse('0'), readUse('25,6'), readUse(' 7 '), readUse('9999'), readUse(3.14)], [0, 25.6, 7, 9999, 3.1]);
+  assert.deepEqual(monthsFrom(new Date('2026-12-31T16:00:00Z'), 2), ['2027-01', '2027-02', '2027-03']); // 한국은 이미 1월 1일
+  assert.deepEqual(monthsFrom(new Date('2026-12-31T14:00:00Z'), 1), ['2026-12', '2027-01']);
+});
+
+test('달력과 달력 파일은 같은 계산에서 나온다', () => {
+  const html = calendar(P('7GB+1Mbps'), 25.6, '2027-01');
+  assert.equal((html.match(/class="d[ "]/g) || []).length, 31);
+  assert.equal((html.match(/ out"/g) || []).length, 1); assert.match(html, /class="d s out" style="--f:\d+%">9</);
+  assert.equal((html.match(/class="d s/g) || []).length, 23); // 9일부터 31일까지
+  assert.equal((html.match(/<span><\/span>/g) || []).length, 5); // 2027년 1월 1일은 금요일
+  assert.match(html, /aria-label="2027년 1월 달력\. 7GB \+ 다 쓰면 1Mbps는 1월 9일에 다 씁니다\. 남은 22일은 1Mbps입니다\."/);
+  const ics = dayIcs(P('15GB+3Mbps'), 25.6, '2027-01', 'https://example.com/#plans', new Date('2027-01-05T00:00:00Z'));
+  assert.match(ics, /DTSTART;VALUE=DATE:20270119\r\nDTEND;VALUE=DATE:20270120/);
+  assert.match(ics, /SUMMARY:데이터 다 쓰는 날 \(15GB \+ 다 쓰면 3Mbps\)/);
+  assert.ok(!/DESCRIPTION:.*[^\\],/.test(ics), '설명의 쉼표에 역빗금이 없음');
+  assert.match(dayIcs(P('15GB+3Mbps'), 15, '2027-02', 'u'), /DTSTART;VALUE=DATE:20270228\r\nDTEND;VALUE=DATE:20270301/); // 말일 다음 날은 다음 달 1일
+  assert.equal(dayIcs(P('100GB+5Mbps'), 25.6, '2027-01', 'u'), null);
+});
+
+test('며칠에 다 쓰는지 적은 답의 수는 통째로 읽은 판정에서만 나온다', () => {
+  const f = facts(D, R), told = D.answers.filter(a => a.withSpeed && a.week <= R.through);
+  for (const id of Object.keys(R.runout)) assert.ok(told.some(a => a.id === id), `판정에 있는 답이 자료에 없거나 속도를 적지 않음: ${id}`);
+  for (const v of Object.values(R.runout)) assert.match(v, /^d?u?$/);
+  assert.equal(f.runout.read.length, Object.keys(R.runout).length);
+  assert.equal(f.runout.days, Object.values(R.runout).filter(v => v.includes('d')).length);
+  assert.equal(f.runout.usage, Object.values(R.runout).filter(v => v.includes('u')).length);
+  assert.equal(f.runout.unread, told.length - f.runout.read.length);
+  const w = Object.values(f.runout.byWeek);
+  assert.deepEqual([w.reduce((a, x) => a + x.read, 0), w.reduce((a, x) => a + x.usage, 0), w.reduce((a, x) => a + x.days, 0)], [f.runout.read.length, f.runout.usage, f.runout.days]);
+  for (const n of R.near) assert.ok(n.a in R.runout && n.text.length > 10, n.a);
+  // 아직 읽지 않은 새 답은 세지 않고, 읽지 않은 수로만 잡힌다
+  const fresh = { ...D, answers: [...D.answers, { ...told[0], id: 'q|new|m' }] };
+  assert.deepEqual([facts(fresh, R).runout.read.length, facts(fresh, R).runout.unread], [f.runout.read.length, f.runout.unread + 1]);
+  const h = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8'), d = readFileSync(new URL('../site/days/index.html', import.meta.url), 'utf8');
+  assert.ok(h.includes(`<b class="n">${f.runout.read.length}편 중 ${f.runout.days}편</b>`)); assert.ok(d.includes(`${f.runout.read.length}편 중 ${f.runout.days}편</h1>`));
+});
+
+test('날짜 계산기의 처음 문장, 달력, 통계 출처, 안내 문구가 첫 HTML에 요소로 있다', () => {
+  const h = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8'), f = facts(D, R);
+  const plan = pickPlan(f.plans, 1, f.latest), use = usageGb(USAGE.mb[0][1]);
+  assert.equal(plan.speed, 1);
+  const ym = /<option value="(\d{4}-\d\d)" selected>/.exec(h)[1], w = runOutWords(plan, use, ym);
+  assert.ok(h.includes(`<strong>${w.head}</strong> <span>${w.tail}</span>`));
+  assert.ok(h.includes(calendar(plan, use, ym)));
+  assert.ok(h.includes(`id="use" type="number" inputmode="decimal" min="0" max="9999" step="0.1" value="${use}"`));
+  for (const s of [`href="${USAGE.url}">통계 원문</a>`, 'data-do="day">이 날을 달력에 담기</button>', 'id="date-bad" hidden>한 달에 쓰는 양을 0에서 9,999 사이 숫자로', 'id="day-none" hidden>이 달에는 기본 데이터를 다 쓰지 않아', '날마다 같은 양을 쓴다고 가정', 'id="mine-raw" hidden>', 'id="mine-long" hidden>', '사진은 이 기기 안에서만 읽고 어디에도 보내지 않습니다']) assert.ok(h.includes(s), s);
+  assert.equal((h.match(/data-when="/g) || []).length, PLAN_KEYS.length); // 구성 줄마다 날짜가 붙는다
+  assert.ok(h.indexOf('id="result"') < h.indexOf('id="plans"') && h.indexOf('id="calc"') < h.indexOf('id="tiers"') && h.indexOf('id="tiers"') < h.indexOf('id="found"'), '손을 뗀 다음에 날짜 계산, 구성 목록, 찾은 것 순서');
+  const js = readFileSync(new URL('../site/app.js', import.meta.url), 'utf8');
+  // 고른 사진을 밖으로 보내는 길이 없다: 받는 요청은 이 사이트의 영상 파일과 이번 주 자료 둘뿐이고, 올리는 코드는 없다
+  assert.deepEqual([...js.matchAll(/fetch\(`([a-z]+\/)/g)].map(m => m[1]), ['media/', 'data/']);
+  assert.equal((js.match(/fetch\(/g) || []).length, 2);
+  assert.doesNotMatch(js, /FormData|XMLHttpRequest|sendBeacon|WebSocket|method:/);
+});
+
+test('README에 옮긴 색 값과 작은 화면용 꾸밈 줄은 src/style.css에 그대로 있다', () => {
+  const css = readFileSync(new URL('../src/style.css', import.meta.url), 'utf8'), md = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+  const quoted = md.split('\n').filter(l => l.startsWith('@media'));
+  assert.equal(quoted.length, css.split('\n').filter(l => l.startsWith('@media')).length);
+  for (const l of quoted) assert.ok(css.includes(l), l);
+  for (const c of ['#14181c', '#56616b', '#0a72b0', '#e4f1f9']) assert.ok(css.includes(c) && md.includes(c), c);
 });

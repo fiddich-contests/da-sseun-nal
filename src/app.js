@@ -1,6 +1,6 @@
 // 다 쓴 날: 고른 속도로 받았다면 지금까지 도착했을 바이트만큼만 사진과 영상을 보여 준다.
 // 사진은 파일 안 줄마다의 실제 바이트 위치(D.photos[].rows), 영상은 0.1초마다 필요한 바이트(D.videos[].need)를 쓴다.
-import { SPEEDS, photoRows, bufferedSeconds, needMbps, verdicts, icsFor, shareQuery, readShare, weekBlock } from './sim.js';
+import { SPEEDS, photoRows, bufferedSeconds, needMbps, verdicts, icsFor, shareQuery, readShare, weekBlock, readUse, runOutWords, calendar, dayIcs, monthsFrom, pickPlan } from './sim.js';
 
 const D = JSON.parse(document.getElementById('d').textContent);
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -11,6 +11,7 @@ const LABEL = { 0.4: '400kbps', 1: '1Mbps', 3: '3Mbps', 5: '5Mbps' };
 const TOTAL = D.photos.reduce((a, p) => a + p.bytes, 0);
 const mb = b => (b / 1e6).toFixed(2) + 'MB';
 const sec = t => t.toFixed(1) + '초';
+const dur = t => (t >= 60 ? `${Math.floor(t / 60)}분 ${Math.round(t % 60)}초` : sec(t));
 const mbps = n => (n >= 10 ? Math.round(n) : n.toFixed(1)) + 'Mbps';
 // 필요한 속도가 1.05처럼 고를 수 있는 속도를 살짝 넘으면 '1.0Mbps가 필요한데 1Mbps는 못 참는다'로 읽히지 않게 둘째 자리까지 올려 적는다
 const needText = n => (SPEEDS.includes(Number(n.toFixed(1))) && n > Number(n.toFixed(1)) ? (Math.ceil(n * 100) / 100).toFixed(2) + 'Mbps' : mbps(n));
@@ -18,6 +19,9 @@ const week = w => `${Number(w.slice(5, 7))}월 ${Number(w.slice(8))}일`;
 
 const tiles = $$('.tiles img'), video = $('.stage video'), clock = $('#clock'), state = $('#state'), hold = $('#hold'), result = $('#result'), verdict = $('#verdict'), why = $('#why');
 const st = { speed: 1, item: 'photos', t0: 0, raf: 0, hold: false, done: true, m: null, last: 0 };
+const use = $('#use'), ymSel = $('#ym'), planSel = $('#plan'), dayBtn = $('[data-do=day]');
+const mineView = $('#mine-view'), mineImg = mineView.querySelector('img');
+let mine = null; // 내가 고른 사진: { bytes, url, raw }. raw 는 브라우저가 그리지 못하는 형식
 // 주소로 받은 다른 사람의 결과. back이 있으면 내가 보낸 링크에 대한 답이다.
 const from = readShare(location.search);
 if (from) from.need = needMbps(TOTAL, from.t, from.speed, from.waited);
@@ -29,8 +33,12 @@ function select(group, attr, value) {
 function start() {
   cancelAnimationFrame(st.raf);
   st.t0 = st.last = performance.now(); st.done = false;
-  const v = D.videos[st.item];
-  $('.tiles').hidden = !!v; video.hidden = !v;
+  if (st.item === 'mine' && !mine) st.item = 'photos';
+  const v = D.videos[st.item], own = st.item === 'mine';
+  $('.tiles').hidden = !!v || own; video.hidden = !v; mineView.hidden = !own;
+  const long = own ? mine.bytes / (st.speed * 125000) : 0; // 아주 큰 파일은 걸릴 시간을 먼저 알린다
+  $('#mine-long').hidden = long <= 120;
+  if (long > 120) { $('#mine-size').textContent = mb(mine.bytes); $('#mine-min').textContent = dur(long); }
   if (v) {
     st.m = { p: 0, play: false, started: false, stalls: 0, waited: 0 };
     if (!video.src.endsWith(v.file)) video.src = 'media/' + v.file;
@@ -44,7 +52,15 @@ function frame(now) {
   const t = (now - st.t0) / 1000, dt = (now - st.last) / 1000; st.last = now;
   const bytes = t * st.speed * 125000;
   const v = D.videos[st.item];
-  if (!v) {
+  if (st.item === 'mine') {
+    // 내 사진: 줄마다의 바이트 위치를 모르므로 받은 비율만큼 위에서부터 보여 준다. 그리지 못하는 형식이면 물이 아래에서 차오른다.
+    const done = bytes >= mine.bytes, shown = done ? mine.bytes / (st.speed * 125000) : t, rest = (1 - Math.min(1, bytes / mine.bytes)) * 100;
+    mineView.style.clipPath = mine.raw ? `inset(${rest}% 0 0 0)` : `inset(0 0 ${rest}% 0)`;
+    clock.innerHTML = `${shown.toFixed(1)}<small>초</small>`;
+    state.textContent = done ? `${LABEL[st.speed]}로 내 사진 한 장(${mb(mine.bytes)})이 뜨는 데 ${dur(shown)}`
+      : mine.raw ? `그리지 못하는 형식이라 물로 대신합니다. ${mb(bytes)} / ${mb(mine.bytes)}` : `${LABEL[st.speed]}로 내 사진 받는 중 ${mb(bytes)} / ${mb(mine.bytes)}`;
+    if (done) return finish(shown, false);
+  } else if (!v) {
     const done = bytes >= TOTAL;
     const shown = done ? TOTAL / (st.speed * 125000) : t;
     const rows = photoRows(D.photos, bytes);
@@ -105,6 +121,7 @@ function release() {
 function resetHold() { hold.querySelector('span').innerHTML = `${from && !from.back ? '꾹 눌러 내 참는 시간 재기' : '꾹 누르고 기다리기'}<small>못 참겠으면 손을 떼세요</small>`; }
 function record(t, waited) {
   store.result = { t: Math.round(t * 10) / 10, speed: st.speed, waited, need: needMbps(TOTAL, t, st.speed, waited), week: D.latest };
+  delete store.plan; // 새로 쟀으면 날짜 계산은 방금 나온 참는 속도의 구성부터 보여 준다
   save(); resetHold(); render(true);
   if (navigator.vibrate) navigator.vibrate(30);
 }
@@ -163,6 +180,37 @@ function render(justNow) {
     if (shown) b.dataset.ok = String(Number(b.dataset.speed) >= shown.need - 1e-9); else delete b.dataset.ok;
   }
   $$('[data-save]').forEach(b => { const on = !!(store.saved || {})[b.dataset.save]; b.classList.toggle('on', on); b.textContent = on ? '담아 둠, 누르면 뺌' : '담아 두기'; });
+  drawCalc(shown, !!reply);
+}
+
+// 날짜 계산에 쓸 구성: 직접 고른 것이 있으면 그것, 없으면 참는 가장 느린 속도(잰 적이 없으면 지금 고른 속도)가 붙은 구성 가운데 이번 주 AI 답에 가장 많이 나온 것.
+function planNow(shown) {
+  const floor = shown ? (verdicts(shown.need).find(v => v.ok) || { speed: 5 }).speed : st.speed;
+  return D.plans.find(p => p.key === store.plan) || pickPlan(D.plans, floor, D.latest);
+}
+
+// 날짜 계산기: 한 달 사용량, 달, 구성으로 문장과 달력을 다시 그린다. 처음 그림과 안내 문구는 첫 HTML에 있다.
+function drawCalc(shown, reply) {
+  const u = readUse(use.value), plan = planNow(shown), bad = u === null, ok = v => v >= shown.need - 1e-9;
+  planSel.value = plan.key;
+  for (const g of $$('#plan optgroup')) g.label = `다 쓰면 ${LABEL[g.dataset.speed]}${shown ? (ok(Number(g.dataset.speed)) ? ', 참는 속도' : ', 못 참는 속도') : ''}`;
+  $('#calc').classList.toggle('bad', bad); $('#date-bad').hidden = !bad;
+  $('#next').hidden = bad || !shown;
+  if (bad) { $('#day-none').hidden = true; return; }
+  const w = runOutWords(plan, u, ymSel.value);
+  $('#next span').textContent = `한 달 ${u}GB를 쓰면 ${w.head} ${w.tail}`;
+  $('#date strong').textContent = w.head; $('#date span').textContent = w.tail;
+  $('#date-ok').textContent = shown ? `${w.sp}는 ${reply ? '받은 사람이 ' : ''}${ok(w.speed) ? '참는' : '못 참는'} 속도입니다.` : '';
+  $('#cal').innerHTML = calendar(plan, u, ymSel.value);
+  dayBtn.hidden = !w.out; dayBtn.textContent = '이 날을 달력에 담기'; $('#day-none').hidden = !!w.out;
+  for (const el of $$('[data-when]')) { const p = D.plans.find(x => x.key === el.dataset.when); if (p) el.textContent = runOutWords(p, u, ymSel.value).short; }
+}
+const redraw = () => drawCalc(from && from.back ? from : store.result, !!(from && from.back));
+
+function download(text, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/calendar' }));
+  a.download = name; a.click();
 }
 
 async function act(b) {
@@ -184,11 +232,14 @@ async function act(b) {
   } else if (b.dataset.do === 'ics') {
     const box = b.closest('.row'), ym = box.querySelector('input').value, months = Number(box.querySelector('select').value);
     if (!ym) { box.querySelector('input').focus(); return; }
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([icsFor(b.dataset.label, ym, months)], { type: 'text/calendar' }));
-    a.download = 'halin-kkeut.ics'; a.click();
+    download(icsFor(b.dataset.label, ym, months), 'halin-kkeut.ics');
     b.textContent = '달력 파일을 만들었습니다';
-  } else if (b.dataset.do === 'line') { measure(b); }
+  } else if (b.dataset.do === 'day') {
+    const ics = dayIcs(planNow(from && from.back ? from : r), readUse(use.value), ymSel.value, `${location.origin}${location.pathname}#plans`);
+    if (ics) { download(ics, 'da-sseun-nal.ics'); b.textContent = '달력 파일을 만들었습니다'; }
+  } else if (b.dataset.use) { use.value = b.dataset.use; store.use = b.dataset.use; save(); redraw(); }
+  else if (b.dataset.plan) { store.plan = b.dataset.plan; save(); redraw(); $('#calc').scrollIntoView({ block: 'start' }); }
+  else if (b.dataset.do === 'line') { measure(b); }
   else if (b.dataset.try) { const [s, i] = b.dataset.try.split(','); setSpeed(Number(s)); setItem(i); $('#stage').scrollIntoView({ block: 'center' }); }
 }
 
@@ -248,13 +299,36 @@ for (const ev of ['contextmenu', 'selectstart', 'dragstart']) hold.addEventListe
 hold.addEventListener('touchstart', e => e.preventDefault(), { passive: false }); // 아이폰에서 길게 누를 때 글자 선택과 돋보기를 막는다
 hold.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) press(e); });
 hold.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') release(); });
-document.addEventListener('click', e => { const b = e.target.closest('[data-do],[data-save],[data-try]'); if (b) act(b); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-do],[data-save],[data-try],[data-use],[data-plan]'); if (b) act(b); });
+use.addEventListener('input', () => { if (readUse(use.value) !== null) { store.use = use.value; save(); } redraw(); });
+ymSel.addEventListener('change', redraw);
+planSel.addEventListener('change', () => { store.plan = planSel.value; save(); redraw(); });
+// 내 사진: 고른 파일을 이 기기 안에서만 열어 그 크기만큼 지금 속도로 차오르게 한다. 어디에도 보내지 않는다.
+$('#mine-file').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = ''; // 같은 사진을 다시 골라도 받게 한다
+  if (!f || !f.size) return; // 고르기를 취소했거나 빈 파일
+  if (mine) URL.revokeObjectURL(mine.url);
+  const it = mine = { bytes: f.size, url: URL.createObjectURL(f), raw: false };
+  mineView.classList.remove('raw'); $('#mine-raw').hidden = true;
+  mineImg.onerror = () => { if (mine !== it) return; it.raw = true; mineView.classList.add('raw'); $('#mine-raw').hidden = false; };
+  mineImg.src = it.url;
+  setItem('mine'); $('#stage').scrollIntoView({ block: 'center' });
+});
 
 const q = new URLSearchParams(location.search);
 if (LABEL[q.get('s')]) st.speed = Number(q.get('s'));
 if (D.videos[q.get('i')]) st.item = q.get('i');
+// 구성 쪽에서 넘어오면(?p=구성) 날짜 계산이 그 구성으로 시작한다
+const asked = D.plans.find(p => p.slug === q.get('p'));
+if (asked) { store.plan = asked.key; save(); }
 select('.straws', 'speed', st.speed); select('.items', 'item', st.item);
 for (const el of $$('input[type=month]')) if (!el.value) el.value = new Date().toISOString().slice(0, 7);
+// 날짜 계산의 처음 값: 전에 넣은 사용량이 있으면 그것, 달은 다음 달. 만든 지 오래된 페이지면 달 목록을 오늘 기준으로 다시 채운다.
+if (readUse(store.use) !== null) use.value = store.use;
+const months = monthsFrom(new Date(), 12);
+if (ymSel.options[0].value !== months[0]) ymSel.innerHTML = months.map(m => `<option value="${m}">${m.slice(0, 4)}년 ${Number(m.slice(5))}월</option>`).join('');
+ymSel.value = months[1];
 const age = (Date.now() - new Date(D.latest + 'T00:00:00+09:00')) / 864e5;
 if (age > 16) $('#fresh').textContent = `새 주 자료를 아직 받지 못했습니다. 마지막 측정 주는 ${week(D.latest)}입니다.`;
 resetHold();

@@ -39,18 +39,104 @@ export function needMbps(totalBytes, seconds, speed, waited) {
 
 export function verdicts(need) { return SPEEDS.map(speed => ({ speed, ok: speed >= need - 1e-9 })); }
 
+// 하루 종일 일정 하나가 든 달력 파일. 쉼표와 쌍반점은 달력 파일 규칙대로 역빗금을 붙인다.
+function allDay(date, label, summary, description, now) {
+  const day = d => d.toISOString().slice(0, 10).replace(/-/g, ''), text = s => s.replace(/([\\,;])/g, '\\$1');
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//da-sseun-nal//KO', 'BEGIN:VEVENT',
+    `UID:${day(date)}-${encodeURIComponent(label)}@da-sseun-nal`, `DTSTAMP:${now.toISOString().replace(/[-:]|\.\d+/g, '')}`,
+    `DTSTART;VALUE=DATE:${day(date)}`, `DTEND;VALUE=DATE:${day(new Date(+date + 864e5))}`,
+    `SUMMARY:${text(summary)}`, `DESCRIPTION:${text(description)}`,
+    'END:VEVENT', 'END:VCALENDAR'].join('\r\n') + '\r\n';
+}
+
 // 할인이 끝나는 달 1일의 일주일 전에 하루 종일 일정을 넣는 달력 파일.
 export function icsFor(label, startMonth, months, now = new Date()) {
   const [y, m] = startMonth.split('-').map(Number);
   const end = new Date(Date.UTC(y, m - 1 + months, 1));
-  const day = d => d.toISOString().slice(0, 10).replace(/-/g, '');
-  const remind = new Date(end - 7 * 864e5), next = new Date(+remind + 864e5);
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//da-sseun-nal//KO', 'BEGIN:VEVENT',
-    `UID:${day(remind)}-${encodeURIComponent(label)}@da-sseun-nal`, `DTSTAMP:${now.toISOString().replace(/[-:]|\.\d+/g, '')}`,
-    `DTSTART;VALUE=DATE:${day(remind)}`, `DTEND;VALUE=DATE:${day(next)}`,
-    `SUMMARY:알뜰폰 할인이 일주일 뒤 끝남 (${label})`,
-    `DESCRIPTION:${end.getUTCFullYear()}년 ${end.getUTCMonth() + 1}월부터 할인 전 요금이 나옵니다. 다 쓴 뒤 속도를 다시 확인하고 갈아탈지 정하세요.`,
-    'END:VEVENT', 'END:VCALENDAR'].join('\r\n') + '\r\n';
+  return allDay(new Date(end - 7 * 864e5), label, `알뜰폰 할인이 일주일 뒤 끝남 (${label})`,
+    `${end.getUTCFullYear()}년 ${end.getUTCMonth() + 1}월부터 할인 전 요금이 나옵니다. 다 쓴 뒤 속도를 다시 확인하고 갈아탈지 정하세요.`, now);
+}
+
+// 빨대 굵기(px). 지름이 속도의 제곱근에 비례하면 단면적이 속도에 비례한다.
+export const straw = v => Math.round(Math.sqrt(v) * 8 * 10) / 10;
+
+// '15GB+3Mbps', '11GB+일2GB+3Mbps' 같은 구성 이름에서 기본 데이터(GB), 매일 주는 양(GB), 다 쓴 뒤 속도(Mbps)를 읽는다.
+export function planParts(key) {
+  const m = /^(\d+(?:\.\d+)?)GB(?:\+일(\d+(?:\.\d+)?)GB)?\+(\d+)(Mbps|kbps)$/.exec(key);
+  return m ? { base: Number(m[1]), daily: Number(m[2] || 0), speed: Number(m[3]) / (m[4] === 'kbps' ? 1000 : 1) } : null;
+}
+
+// 'YYYY-MM' 달의 날 수와 1일의 요일(0이 일요일). 윤년 2월도 달력대로 나온다.
+export function monthOf(ym) {
+  const [y, m] = ym.split('-').map(Number);
+  return { y, m, days: new Date(Date.UTC(y, m, 0)).getUTCDate(), first: new Date(Date.UTC(y, m - 1, 1)).getUTCDay() };
+}
+
+// 한국 시각으로 이번 달부터 n달 뒤까지의 'YYYY-MM' 목록. 둘째가 다음 달이다.
+export function monthsFrom(now, n) {
+  const k = new Date(+now + 9 * 3600e3);
+  return Array.from({ length: n + 1 }, (_, i) => new Date(Date.UTC(k.getUTCFullYear(), k.getUTCMonth() + i, 1)).toISOString().slice(0, 7));
+}
+
+// 입력 칸에 적힌 한 달 사용량(GB). 0에서 9,999 사이 숫자가 아니면 null.
+export function readUse(v) {
+  const s = String(v ?? '').trim().replace(',', '.'), n = Number(s);
+  return s !== '' && n >= 0 && n <= 9999 ? Math.round(n * 10) / 10 : null;
+}
+
+// 한 달에 use GB를 날마다 같은 양으로 쓴다고 보고 기본 데이터가 바닥나는 날을 구한다. 기본 데이터는 매달 1일에 새로 채워진다고 본다.
+// out 기본 데이터를 다 쓰는 날(그 달에 다 쓰지 않으면 0), fill[k-1] k일에 쓴 양 가운데 제 속도로 쓴 몫(0~1),
+// slowFrom 과 slowDays 느린 속도가 섞이는 첫 날과 그런 날의 수, left 말일에 남는 기본 데이터(GB)
+export function runOut({ base, daily }, use, days) {
+  const u = use / days, E = 1e-9, fill = [];
+  let out = 0;
+  for (let k = 1; k <= days; k++) {
+    const rest = Math.max(0, base - (k - 1) * u); // 그날 아침에 남은 기본 데이터
+    const fast = rest >= u - E ? u : rest + Math.min(u - rest, daily); // 기본 데이터를 다 쓴 날부터 매일 주는 양을 쓴다
+    fill.push(u > 0 ? Math.min(1, fast / u) : 1);
+    if (!out && u > 0 && k * u >= base - E) out = k;
+  }
+  const slow = fill.map((f, i) => (f < 1 - E ? i + 1 : 0)).filter(Boolean);
+  return { out, fill, slowFrom: slow[0] || 0, slowDays: slow.length, left: Math.max(0, base - use) };
+}
+
+// 그 속도가 붙은 구성 가운데 그 주 AI 답에 가장 많이 나온 것. 편수가 같으면 목록에서 앞선 것.
+export function pickPlan(plans, speed, week) {
+  return plans.filter(p => p.speed === speed).sort((a, b) => (b.byWeek[week] || 0) - (a.byWeek[week] || 0))[0] || plans[0];
+}
+
+// 날짜 계산을 문장으로 옮긴다. head 는 굵게 적는 줄, tail 은 그 뒤 설명, short 는 목록에 적는 짧은 말. plan 은 { key, label }.
+export function runOutWords(plan, use, ym) {
+  const p = planParts(plan.key), { m, days } = monthOf(ym), r = runOut(p, use, days);
+  const sp = p.speed < 1 ? p.speed * 1000 + 'kbps' : p.speed + 'Mbps', left = r.left < 1 ? Math.round(r.left * 1024) + 'MB' : Math.round(r.left * 10) / 10 + 'GB';
+  let head, tail, short;
+  if (!r.out) {
+    head = `${plan.label}는 ${m}월에 다 쓰지 않습니다.`; tail = `기본 데이터가 ${left} 남고 ${sp}로 느려지는 날이 없습니다.`; short = `${m}월에는 다 쓰지 않음, ${left} 남음`;
+  } else if (p.daily) {
+    head = `${plan.label}의 기본 ${p.base}GB는 ${m}월 ${r.out}일에 다 씁니다.`;
+    tail = r.slowDays ? `${r.slowFrom}일부터 ${r.slowDays}일 동안은 매일 ${p.daily}GB를 쓴 뒤에 ${sp}입니다.` : `그 뒤로는 매일 주는 ${p.daily}GB 안에서 쓰니 ${sp}로 느려지는 날이 없습니다.`;
+    short = `${m}월 ${r.out}일에 기본 ${p.base}GB를 다 씀, ${r.slowDays ? `${r.slowDays}일은 매일 ${p.daily}GB 뒤 ${sp}` : '느려지는 날 없음'}`;
+  } else if (r.out < days) {
+    head = `${plan.label}는 ${m}월 ${r.out}일에 다 씁니다.`; tail = `남은 ${days - r.out}일은 ${sp}입니다.`; short = `${m}월 ${r.out}일에 다 씀, 남은 ${days - r.out}일은 ${sp}`;
+  } else {
+    head = `${plan.label}는 ${m}월 ${days}일, 말일에 ${r.slowDays ? '' : '딱 맞게 '}다 씁니다.`; tail = r.slowDays ? `그날 남은 시간만 ${sp}입니다.` : `${sp}로 느려지는 날이 없습니다.`; short = `${m}월 ${days}일(말일)에 다 씀`;
+  }
+  return { ...r, days, m, speed: p.speed, sp, head, tail, short };
+}
+
+// 한 달 달력. 칸에 찬 물의 높이는 그날 제 속도로 쓴 몫이고, 느린 속도가 섞이는 날에는 그 속도 굵기의 물줄기가 선다.
+export function calendar(plan, use, ym) {
+  const w = runOutWords(plan, use, ym), { y, first } = monthOf(ym);
+  const cell = (f, i) => `<span class="${['d', f < 1 - 1e-9 && 's', i + 1 === w.out && 'out'].filter(Boolean).join(' ')}" style="--f:${Math.round(f * 100)}%">${i + 1}</span>`;
+  return `<div class="cal" role="img" aria-label="${y}년 ${w.m}월 달력. ${w.head} ${w.tail}" style="--d:${straw(w.speed)}px">${[...'일월화수목금토'].map(d => `<span class="h">${d}</span>`).join('')}${'<span></span>'.repeat(first)}${w.fill.map(cell).join('')}</div>`;
+}
+
+// 기본 데이터를 다 쓰는 날에 하루 종일 일정을 넣는 달력 파일. 다 쓰지 않는 달이면 null.
+export function dayIcs(plan, use, ym, url, now = new Date()) {
+  const w = runOutWords(plan, use, ym), { y, m } = monthOf(ym);
+  if (!w.out) return null;
+  return allDay(new Date(Date.UTC(y, m - 1, w.out)), plan.label, `데이터 다 쓰는 날 (${plan.label})`,
+    `한 달 ${use}GB를 날마다 같은 양으로 쓴다고 계산한 날짜입니다. ${w.head} ${w.tail} 지난달 사용량을 넣어 다시 계산하기: ${url}`, now);
 }
 
 // 결과를 주소 값으로만 주고받는다(서버 없음). t 참은 초, s 속도, w 끝까지 기다렸는지, b 답일 때 처음 보낸 사람의 초.

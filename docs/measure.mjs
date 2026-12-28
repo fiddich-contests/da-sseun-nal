@@ -62,7 +62,8 @@ const wholePage = () => {
   const alone = taps.filter(x => !x.inline), inline = taps.filter(x => x.inline);
   // 누르는 단추는 누르는 동안 물색이 차오른다. 그 위의 흰 글자 대비도 따로 잰다
   const water = lum(rgb(getComputedStyle(document.querySelector('.act.on')).backgroundColor));
-  return { texts: texts.length, font: least(texts, 'px'), contrast: least(texts, 'ratio'), onWater: Math.round(1.05 / (water + 0.05) * 100) / 100, taps: alone.length, tap: least(alone, 'h'), inline: inline.length, inlineH: least(inline, 'h').h, over: document.documentElement.scrollWidth - innerWidth };
+  const cal = document.querySelector('#cal .cal').getBoundingClientRect(), cell = document.querySelector('#cal .d').getBoundingClientRect();
+  return { cal: `${Math.round(cal.width)}×${Math.round(cal.height)}, 한 칸 ${Math.round(cell.width)}×${Math.round(cell.height)}`, texts: texts.length, font: least(texts, 'px'), contrast: least(texts, 'ratio'), onWater: Math.round(1.05 / (water + 0.05) * 100) / 100, taps: alone.length, tap: least(alone, 'h'), inline: inline.length, inlineH: least(inline, 'h').h, over: document.documentElement.scrollWidth - innerWidth };
 };
 
 const rows = [], shots = [], chrome = (await browser.version()).replace('Headless', '');
@@ -76,8 +77,10 @@ try {
     const verdictIn = await page.$eval('#verdict', e => { const b = e.getBoundingClientRect(); return !e.hidden && b.top >= 0 && b.bottom <= innerHeight; });
     if (w === 390) {
       shots.push(['손을 뗀 순간: 결과가 사진 자리에', await page.screenshot({ encoding: 'base64' })]);
-      await page.$eval('#plans', e => e.scrollIntoView({ block: 'start' }));
-      shots.push(['요금제 가르기: 참는 속도와 못 참는 속도', await page.screenshot({ encoding: 'base64' })]);
+      await page.$eval('#plan', e => e.scrollIntoView({ block: 'start' }));
+      shots.push(['다 쓰는 날: 참는 속도의 구성을 달력으로', await page.screenshot({ encoding: 'base64' })]);
+      await page.$eval('#tiers', e => e.scrollIntoView({ block: 'start' }));
+      shots.push(['요금제 가르기: 구성마다 다 쓰는 날', await page.screenshot({ encoding: 'base64' })]);
       await page.evaluate(() => scrollTo(0, 0));
     }
     await weekState(page, 'ok');
@@ -92,9 +95,9 @@ try {
   shots.push(['자료를 못 받았을 때: 안내와 다시 불러오기', await page.screenshot({ encoding: 'base64' })]);
   await page.browserContext().close();
 
-  // 화면 그림 네 장을 한 장으로
+  // 화면 그림 다섯 장을 한 장으로
   const sheet = await browser.newPage();
-  await sheet.setViewport({ width: 4 * 390 + 5 * 28, height: 844 + 28 + 64, deviceScaleFactor: 1.25 });
+  await sheet.setViewport({ width: shots.length * (390 + 28) + 28, height: 844 + 28 + 64, deviceScaleFactor: 1 });
   await sheet.setContent(`<body style="margin:0;padding:28px 28px 0;display:flex;gap:28px;background:#eef2f5;font:600 17px/1.4 -apple-system,'Apple SD Gothic Neo',sans-serif;color:#14181c">${shots.map(([t, png]) => `<figure style="margin:0;width:390px"><img src="data:image/png;base64,${png}" width="390" height="844" style="display:block;outline:1px solid #cfd7dd"><figcaption style="padding:12px 0 0">${t}</figcaption></figure>`).join('')}</body>`);
   writeFileSync(at('phone.jpg'), await sheet.screenshot({ type: 'jpeg', quality: 72 }));
 } finally { await browser.close(); }
@@ -103,9 +106,9 @@ const yes = b => (b ? '예' : '아니오');
 const table = [
   `잰 날 ${new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10)}, ${chrome} 휴대폰 모드(터치, 화면 배율 2).`,
   '',
-  '| 화면 | 가로 넘침 | 첫 화면에 단추까지 | 손 뗀 결과가 화면 안 | 가장 작은 글자 | 가장 낮은 누르는 것 | 가장 낮은 글자 대비 |',
-  '|---|---|---|---|---|---|---|',
-  ...rows.map(r => `| ${r.w}×${r.h} | ${r.over > 0 || r.first.over > 0 ? r.over + 'px' : '없음'} | ${yes(r.first.holdBottom <= r.h)} (단추 아래 끝 ${r.first.holdBottom}/${r.h}, 사진 ${r.first.stage}, 설명 ${r.first.whyLines}줄, 머리말 ${r.first.topLines}줄) | ${yes(r.verdictIn)} | ${r.font.px}px ("${r.font.t}") | ${r.tap.h}px ("${r.tap.t}") | ${r.contrast.ratio}:1 ("${r.contrast.t}") |`),
+  '| 화면 | 가로 넘침 | 첫 화면에 단추까지 | 손 뗀 결과가 화면 안 | 달력 | 가장 작은 글자 | 가장 낮은 누르는 것 | 가장 낮은 글자 대비 |',
+  '|---|---|---|---|---|---|---|---|',
+  ...rows.map(r => `| ${r.w}×${r.h} | ${r.over > 0 || r.first.over > 0 ? r.over + 'px' : '없음'} | ${yes(r.first.holdBottom <= r.h)} (단추 아래 끝 ${r.first.holdBottom}/${r.h}, 사진 ${r.first.stage}, 설명 ${r.first.whyLines}줄, 머리말 ${r.first.topLines}줄) | ${yes(r.verdictIn)} | ${r.cal} | ${r.font.px}px ("${r.font.t}") | ${r.tap.h}px ("${r.tap.t}") | ${r.contrast.ratio}:1 ("${r.contrast.t}") |`),
   '',
   `글자 ${Math.min(...rows.map(r => r.texts))}곳 이상, 누르는 것 ${Math.min(...rows.map(r => r.taps))}개 이상을 쟀다. 문장 속 링크 ${rows[3].inline}개는 글줄 높이(${rows[3].inlineH}px)대로이고 위 표의 누르는 것에서 뺐다. 누르는 동안 물색이 차오르는 단추 위의 흰 글자 대비는 ${rows[3].onWater}:1이다.`,
 ].join('\n');
