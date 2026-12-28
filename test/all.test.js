@@ -46,7 +46,7 @@ test('요금제 구성을 뽑는다', () => {
   assert.deepEqual(k('LG헬로모바일 11GB+일 2GB+3Mbps'), ['11GB+일2GB+3Mbps']);
 });
 
-test('화면 숫자는 사람이 확정한 문장만 센다', () => {
+test('화면 숫자는 읽고 판정한 문장만 센다', () => {
   const f = facts(D, R), ids = new Set(D.claims.map(c => c.id));
   for (const id of Object.keys(R.claims)) assert.ok(ids.has(id), `확정 기록에 있는 문장이 자료에 없음: ${id}`);
   const counted = f.speeds.flatMap(s => [...s.videoYes, ...s.videoNo, ...s.photoYes, ...s.photoNo]).length;
