@@ -49,6 +49,7 @@ small,.sub{color:var(--sub);font-size:13px}
 .verdict strong{display:block;font-size:clamp(19px,5.4vw,23px);line-height:1.3;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .verdict p{margin:4px 0 0;font-size:14px;line-height:1.45}
 .verdict .acts{margin-top:10px}
+.nb{white-space:nowrap}
 @media (max-width:340px){.verdict{padding:8px 10px 10px}.verdict p{font-size:13px}.verdict .act{flex:1 1 100%}}
 .straws [data-ok=true]{color:var(--water);font-weight:700}
 .straws [data-ok=false]{text-decoration:line-through}

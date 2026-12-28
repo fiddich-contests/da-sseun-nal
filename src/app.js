@@ -129,10 +129,11 @@ function record(t, waited) {
 // 결과 한 건을 문장으로. who는 '' (나) 또는 '받은 사람'.
 function words(r, who) {
   const v = verdicts(r.need), ok = v.filter(x => x.ok).map(x => LABEL[x.speed]), no = v.filter(x => !x.ok).map(x => LABEL[x.speed]);
+  const need = `<span class="nb">${needText(r.need)}</span>`; // 줄 끝에서 '1.'과 '1Mbps'로 갈리지 않게 한다
   const head = r.waited ? `${who ? who + '은 ' : ''}${LABEL[r.speed]}로 ${sec(r.t)}를 끝까지 기다렸습니다.` : `${who ? who + '은 ' : ''}${sec(r.t)}에 손을 뗐습니다.`;
   const body = r.waited
     ? `${LABEL[r.speed]}는 참는 속도입니다.${who ? '' : r.speed > 0.4 ? ' 더 느린 빨대를 골라 다시 눌러 보세요.' : ''}`
-    : ok.length ? `사진 6장이 그 안에 뜨려면 ${needText(r.need)}가 필요합니다. ${no.length ? no.join(', ') + '는 못 참고 ' : ''}${ok[0]}부터 참습니다.` : `사진 6장이 그 안에 뜨려면 ${needText(r.need)}가 필요합니다. 5Mbps도 느리게 느낍니다.`;
+    : ok.length ? `사진 6장이 그 안에 뜨려면 ${need}가 필요합니다. ${no.length ? no.join(', ') + '는 못 참고 ' : ''}${ok[0]}부터 참습니다.` : `사진 6장이 그 안에 뜨려면 ${need}가 필요합니다. 5Mbps도 느리게 느낍니다.`;
   return { head, body, floor: ok[0] || '5Mbps' };
 }
 
