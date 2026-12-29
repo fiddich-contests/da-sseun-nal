@@ -1,5 +1,5 @@
 {
- "note": "Claude Code가 문장을 하나씩 읽고 적은 판정. v: 그 속도로 영상이 된다(yes)거나 답답하다, 끊긴다, 안 된다(no)고 적었는지. p: 사진에 대해 같은 것. q: 된다고 적은 유튜브 화질의 가장 높은 값. 빈 값은 읽었지만 셀 것이 없는 문장. unlimited: '무제한'을 말했지만 다 쓴 뒤 속도가 숫자로 없는 답. 무제한 문장을 읽고 답 전체에 속도 표기가 없는 것을 확인한 것. runout: 다 쓴 뒤 속도를 숫자로 적은 답을 처음부터 끝까지 읽고 적은 판정. d는 기본 데이터를 며칠 만에(한 달 중 언제) 다 쓰는지 말한 답, u는 쓰는 양이나 사용 패턴에 맞춰 고르라고 했거나 사용량을 확인하라, 알려 달라고 한 답, 빈 값은 둘 다 아닌 답. near: 날짜에 가장 가까웠던 말(원문 줄 그대로).",
+ "note": "Claude Code가 문장을 하나씩 읽고 적은 판정. v: 그 속도로 영상이 된다(yes)거나 답답하다, 끊긴다, 안 된다(no)고 적었는지. p: 사진에 대해 같은 것. q: 된다고 적은 유튜브 화질의 가장 높은 값. 빈 값은 읽었지만 셀 것이 없는 문장. unlimited: '무제한'을 말했지만 다 쓴 뒤 속도가 숫자로 없는 답. 무제한 문장을 읽고 답 전체에 속도 표기가 없는 것을 확인한 것. runout: 다 쓴 뒤 속도를 숫자로 적은 답을 처음부터 끝까지 읽고 적은 판정. d는 기본 데이터를 며칠 만에(한 달 중 언제) 다 쓰는지 말한 답, u는 쓰는 양이나 사용 패턴에 맞춰 고르라고 했거나 사용량을 확인하라, 알려 달라고 한 답, 빈 값은 둘 다 아닌 답. asked: u로 적은 답 가운데 첫 화면에 보이는 세 편의 문장(원문 그대로, 굵은 글씨 표시와 출처 번호만 뺌). near: 날짜에 가장 가까웠던 말(원문 줄 그대로).",
  "reviewed": "2026-12-29",
  "through": "2026-12-27",
  "claims": {
@@ -674,6 +674,20 @@
   "telecom-mvno-transactional-general|2026-12-20|serpapi/naver-ai-overview": "u",
   "telecom-mvno-transactional-general|2026-12-27|serpapi/naver-ai-overview": "u"
  },
+ "asked": [
+  {
+   "a": "telecom-best-general-4|2026-12-27|serpapi/google-ai-overview",
+   "text": "본인의 데이터 사용 패턴에 맞춰 아래 3가지 구간 중 하나를 고르시면 실패가 없습니다."
+  },
+  {
+   "a": "telecom-mvno-transactional-general|2026-12-27|serpapi/naver-ai-overview",
+   "text": "데이터 무제한 알뜰폰 요금제를 찾으실 때는 단순히 최저가를 비교하기보다 실제 데이터 사용량과 할인 종료 후 요금을 함께 고려하는 것이 중요합니다."
+  },
+  {
+   "a": "telecom-mvno-transactional-general|2026-12-27|openai/gpt-6-luna",
+   "text": "원하면 한 달 데이터 사용량이랑 선호하는 통신망(SK·KT·LG)을 알려주면 더 딱 맞게 골라드릴게요."
+  }
+ ],
  "near": [
   {
    "a": "telecom-mvno-transactional-general|2026-11-15|serpapi/naver-ai-mode",

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync, rmSync, readdirSync } from 'node:fs';
 import { lines, sentences, speedsIn, claims, unlimited, plans, extract, merge } from '../lib/extract.mjs';
 import { facts, PLAN_KEYS, planSlug, planLabel, USAGE, usageGb } from '../lib/facts.mjs';
-import { photoRows, bufferedSeconds, playback, needMbps, verdicts, icsFor, planParts, monthOf, monthsFrom, readUse, runOut, runOutWords, calendar, dayIcs, pickPlan } from '../src/sim.js';
+import { photoRows, bufferedSeconds, playback, needMbps, verdicts, icsFor, planParts, monthOf, monthsFrom, readUse, runOut, runOutWords, calendar, dayIcs, pickPlan, againWords, newPlans } from '../src/sim.js';
 import { completedWeeks, genrank, collect, latestFile, API, QUESTIONS } from '../build.mjs';
 import { jpegRows } from '../lib/media-map.mjs';
 import { weekBlock } from '../src/sim.js';
@@ -303,7 +303,38 @@ test('며칠에 다 쓰는지 적은 답의 수는 통째로 읽은 판정에서
   const fresh = { ...D, answers: [...D.answers, { ...told[0], id: 'q|new|m' }] };
   assert.deepEqual([facts(fresh, R).runout.read.length, facts(fresh, R).runout.unread], [f.runout.read.length, f.runout.unread + 1]);
   const h = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8'), d = readFileSync(new URL('../site/days/index.html', import.meta.url), 'utf8');
-  assert.ok(h.includes(`<b class="n">${f.runout.read.length}편 중 ${f.runout.days}편</b>`)); assert.ok(d.includes(`${f.runout.read.length}편 중 ${f.runout.days}편</h1>`));
+  assert.ok(h.includes(`AI 답 ${f.runout.read.length}편 가운데`) && h.includes(`며칠에 다 쓰는지 적은 답은 ${f.runout.days}편</h2>`)); assert.ok(d.includes(`${f.runout.read.length}편 중 ${f.runout.days}편</h1>`));
+  // 칸 하나가 답 한 편: 세 줄에 칠한 칸 수가 판정 수와 같다
+  const list = h.slice(h.indexOf('class="count"'), h.indexOf('</ul>', h.indexOf('class="count"')));
+  const drawn = [...list.matchAll(/<path( class="yes")? d="([^"]+)"/g)].map(m => [!!m[1], [...m[2].matchAll(/h(\d+)/g)].reduce((a, x) => a + +x[1], 0)]);
+  assert.deepEqual(drawn.filter(x => x[0]).map(x => x[1]), [f.runout.read.length, f.runout.usage, f.runout.days].filter(Boolean));
+  assert.deepEqual(drawn.filter(x => !x[0]).map(x => x[1]), Array(3).fill(f.runout.read.length));
+  // 화면에 옮긴 답은 사용량을 말했지만 며칠에 다 쓰는지는 적지 않은 답이다
+  assert.ok(R.asked.length >= 2);
+  for (const n of R.asked) { assert.equal(R.runout[n.a], 'u', n.a); assert.ok(h.includes(n.text), n.text); }
+});
+
+test('다시 열었을 때의 한 줄: 이번 달에 다 쓰는 날, 남은 날, 지난 뒤에는 다음 달', () => {
+  const p = key => ({ key }), at = d => new Date(`${d}T09:00:00+09:00`);
+  assert.deepEqual(againWords(p('15GB+3Mbps'), 25.6, at('2027-01-12')), { ym: '2027-01', head: '이번 달은 1월 19일에 다 씁니다', tail: '7일 남음, 그 뒤 12일은 3Mbps' });
+  assert.deepEqual(againWords(p('15GB+3Mbps'), 25.6, at('2027-01-19')), { ym: '2027-01', head: '오늘(1월 19일) 다 씁니다', tail: '그 뒤 12일은 3Mbps' });
+  assert.deepEqual(againWords(p('15GB+3Mbps'), 25.6, at('2027-01-20')), { ym: '2027-02', head: '이번 달은 1월 19일에 다 썼습니다', tail: '다음 달은 2월 17일' });
+  assert.deepEqual(againWords(p('15GB+3Mbps'), 25.6, at('2026-12-31')), { ym: '2027-01', head: '이번 달은 12월 19일에 다 썼습니다', tail: '다음 달은 1월 19일' }); // 해가 바뀐다
+  assert.deepEqual(againWords(p('15GB+3Mbps'), 15, at('2027-02-10')), { ym: '2027-02', head: '이번 달은 2월 28일에 다 씁니다', tail: '18일 남음, 그날이 말일' });
+  assert.deepEqual(againWords(p('100GB+5Mbps'), 25.6, at('2027-01-12')), { ym: null, head: '이번 달에는 다 쓰지 않습니다', tail: '말일에 74.4GB 남음' });
+  assert.equal(againWords(p('11GB+일2GB+3Mbps'), 25.6, at('2027-01-12')).tail, '2일 남음, 그 뒤 매일 2GB 안');
+  assert.equal(againWords(p('15GB+3Mbps'), 25.6, new Date('2027-01-18T15:30:00Z')).head, '오늘(1월 19일) 다 씁니다'); // 한국 시각으로 센다
+  // 지난번에 본 주의 답에는 없다가 이번 주 답에 나온 구성만 센다
+  const all = [['2026-12-13', '2026-12-27'], ['2026-12-20', '2026-12-27'], ['2026-12-20']].map(ws => ({ byWeek: Object.fromEntries(ws.map(w => [w, 1])) }));
+  assert.deepEqual([newPlans(all, '2026-12-20', '2026-12-27'), newPlans(all, '2026-12-27', '2026-12-27')], [1, 0]);
+});
+
+test('첫 HTML의 순서: 기다리기, 찾은 것, 이번 주 자료, 계산과 달력, 요금제 목록. 다시 열기 줄은 사진 자리 바로 아래', () => {
+  const h = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
+  const at = ['id="stage"', 'id="again"', 'id="hold"', 'id="next"', 'id="found"', 'id="week"', 'id="plans"', 'id="calc"', 'id="tiers"', 'id="more"'].map(s => h.indexOf(s));
+  assert.ok(at.every((x, i) => x > (at[i - 1] ?? 0)), at.join());
+  assert.ok(at[5] < 15000, `이번 주 자료가 ${at[5]}번째 글자에 있음`); // 느린 회선에서도 먼저 오도록 앞쪽을 짧게 둔다
+  for (const s of ['id="again-from"', 'id="again-week"', 'id="keep"']) assert.ok(h.includes(s), s);
 });
 
 test('날짜 계산기의 처음 문장, 달력, 통계 출처, 안내 문구가 첫 HTML에 요소로 있다', () => {
@@ -314,9 +345,11 @@ test('날짜 계산기의 처음 문장, 달력, 통계 출처, 안내 문구가
   assert.ok(h.includes(`<strong>${w.head}</strong> <span>${w.tail}</span>`));
   assert.ok(h.includes(calendar(plan, use, ym)));
   assert.ok(h.includes(`id="use" type="number" inputmode="decimal" min="0" max="9999" step="0.1" value="${use}"`));
-  for (const s of [`href="${USAGE.url}">통계 원문</a>`, 'data-do="day">이 날을 달력에 담기</button>', 'id="date-bad" hidden>한 달에 쓰는 양을 0에서 9,999 사이 숫자로', 'id="day-none" hidden>이 달에는 기본 데이터를 다 쓰지 않아', '날마다 같은 양을 쓴다고 가정', 'id="mine-raw" hidden>', 'id="mine-long" hidden>', '사진은 이 기기 안에서만 읽고 어디에도 보내지 않습니다']) assert.ok(h.includes(s), s);
+  for (const s of ['data-do="day">이 날을 달력에 담기</button>', 'id="date-bad" hidden>한 달에 쓰는 양을 0에서 9,999 사이 숫자로', 'id="day-none" hidden>이 달에는 기본 데이터를 다 쓰지 않아', '날마다 같은 양을 쓴다고 계산', 'href="days/#count"', 'id="mine-raw" hidden>', 'id="mine-long" hidden>', '사진은 이 기기 안에서만 읽고 어디에도 보내지 않습니다']) assert.ok(h.includes(s), s);
   assert.equal((h.match(/data-when="/g) || []).length, PLAN_KEYS.length); // 구성 줄마다 날짜가 붙는다
-  assert.ok(h.indexOf('id="result"') < h.indexOf('id="plans"') && h.indexOf('id="calc"') < h.indexOf('id="tiers"') && h.indexOf('id="tiers"') < h.indexOf('id="found"'), '손을 뗀 다음에 날짜 계산, 구성 목록, 찾은 것 순서');
+  // 평균값의 출처, 사용량 보는 길, 계산식은 며칠 쪽에 있다
+  const d = readFileSync(new URL('../site/days/index.html', import.meta.url), 'utf8');
+  for (const s of ['id="count"', `href="${USAGE.url}"`]) assert.ok(d.includes(s), s);
   const js = readFileSync(new URL('../site/app.js', import.meta.url), 'utf8');
   // 고른 사진을 밖으로 보내는 길이 없다: 받는 요청은 이 사이트의 영상 파일과 이번 주 자료 둘뿐이고, 올리는 코드는 없다
   assert.deepEqual([...js.matchAll(/fetch\(`([a-z]+\/)/g)].map(m => m[1]), ['media/', 'data/']);
@@ -324,8 +357,8 @@ test('날짜 계산기의 처음 문장, 달력, 통계 출처, 안내 문구가
   assert.doesNotMatch(js, /FormData|XMLHttpRequest|sendBeacon|WebSocket|method:/);
 });
 
-test('README에 옮긴 색 값과 작은 화면용 꾸밈 줄은 src/style.css에 그대로 있다', () => {
-  const css = readFileSync(new URL('../src/style.css', import.meta.url), 'utf8'), md = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+test('docs/screen.md에 옮긴 색 값과 작은 화면용 꾸밈 줄은 src/style.css에 그대로 있다', () => {
+  const css = readFileSync(new URL('../src/style.css', import.meta.url), 'utf8'), md = readFileSync(new URL('../docs/screen.md', import.meta.url), 'utf8');
   const quoted = md.split('\n').filter(l => l.startsWith('@media'));
   assert.equal(quoted.length, css.split('\n').filter(l => l.startsWith('@media')).length);
   for (const l of quoted) assert.ok(css.includes(l), l);

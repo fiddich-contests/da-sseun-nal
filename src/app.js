@@ -1,12 +1,14 @@
 // 다 쓴 날: 고른 속도로 받았다면 지금까지 도착했을 바이트만큼만 사진과 영상을 보여 준다.
 // 사진은 파일 안 줄마다의 실제 바이트 위치(D.photos[].rows), 영상은 0.1초마다 필요한 바이트(D.videos[].need)를 쓴다.
-import { SPEEDS, photoRows, bufferedSeconds, needMbps, verdicts, icsFor, shareQuery, readShare, weekBlock, readUse, runOutWords, calendar, dayIcs, monthsFrom, pickPlan } from './sim.js';
+import { SPEEDS, photoRows, bufferedSeconds, needMbps, verdicts, icsFor, shareQuery, readShare, weekBlock, readUse, runOutWords, againWords, newPlans, calendar, dayIcs, monthsFrom, pickPlan } from './sim.js';
 
 const D = JSON.parse(document.getElementById('d').textContent);
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const KEY = 'dasseunnal:1';
 const store = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch { /* 사파리 개인정보 보호 모드: 저장 없이 계속 쓴다 */ } };
+let kept = true; // 저장을 막은 브라우저에서는 남는다고 말하지 않는다
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch { kept = false; } };
+const seen = store.seen || (store.result && store.result.week); // 지난번에 본 측정 주
 const LABEL = { 0.4: '400kbps', 1: '1Mbps', 3: '3Mbps', 5: '5Mbps' };
 const TOTAL = D.photos.reduce((a, p) => a + p.bytes, 0);
 const mb = b => (b / 1e6).toFixed(2) + 'MB';
@@ -19,12 +21,13 @@ const week = w => `${Number(w.slice(5, 7))}월 ${Number(w.slice(8))}일`;
 
 const tiles = $$('.tiles img'), video = $('.stage video'), clock = $('#clock'), state = $('#state'), hold = $('#hold'), result = $('#result'), verdict = $('#verdict'), why = $('#why');
 const st = { speed: 1, item: 'photos', t0: 0, raf: 0, hold: false, done: true, m: null, last: 0 };
-const use = $('#use'), ymSel = $('#ym'), planSel = $('#plan'), dayBtn = $('[data-do=day]');
+const use = $('#use'), ymSel = $('#ym'), planSel = $('#plan');
 const mineView = $('#mine-view'), mineImg = mineView.querySelector('img');
 let mine = null; // 내가 고른 사진: { bytes, url, raw }. raw 는 브라우저가 그리지 못하는 형식
 // 주소로 받은 다른 사람의 결과. back이 있으면 내가 보낸 링크에 대한 답이다.
 const from = readShare(location.search);
 if (from) from.need = needMbps(TOTAL, from.t, from.speed, from.waited);
+const again = !from && !!store.result; // 이 기기에서 전에 재 본 사람이 다시 열었다
 
 function select(group, attr, value) {
   for (const b of $$(`${group} button`)) b.setAttribute('aria-checked', String(b.dataset[attr] === String(value)));
@@ -196,17 +199,31 @@ function drawCalc(shown, reply) {
   planSel.value = plan.key;
   for (const g of $$('#plan optgroup')) g.label = `다 쓰면 ${LABEL[g.dataset.speed]}${shown ? (ok(Number(g.dataset.speed)) ? ', 참는 속도' : ', 못 참는 속도') : ''}`;
   $('#calc').classList.toggle('bad', bad); $('#date-bad').hidden = !bad;
-  $('#next').hidden = bad || !shown;
+  $('#next').hidden = bad || !shown || again; // 다시 연 사람에게는 같은 말이 사진 바로 아래(#again)에 있다
+  if (again) drawAgain(plan, bad ? readUse(store.use) ?? readUse(use.defaultValue) : u);
   if (bad) { $('#day-none').hidden = true; return; }
   const w = runOutWords(plan, u, ymSel.value);
-  $('#next span').textContent = `한 달 ${u}GB를 쓰면 ${w.head} ${w.tail}`;
+  $('#next p').textContent = `한 달 ${u}GB를 쓰면 ${w.head} ${w.tail}`;
+  $('#keep').hidden = !store.result || !kept;
   $('#date strong').textContent = w.head; $('#date span').textContent = w.tail;
   $('#date-ok').textContent = shown ? `${w.sp}는 ${reply ? '받은 사람이 ' : ''}${ok(w.speed) ? '참는' : '못 참는'} 속도입니다.` : '';
   $('#cal').innerHTML = calendar(plan, u, ymSel.value);
-  dayBtn.hidden = !w.out; dayBtn.textContent = '이 날을 달력에 담기'; $('#day-none').hidden = !!w.out;
+  for (const b of $$('#next [data-do=day],#calc [data-do=day]')) { b.hidden = !w.out; b.textContent = '이 날을 달력에 담기'; }
+  $('#day-none').hidden = !!w.out;
   for (const el of $$('[data-when]')) { const p = D.plans.find(x => x.key === el.dataset.when); if (p) el.textContent = runOutWords(p, u, ymSel.value).short; }
 }
-const redraw = () => drawCalc(from && from.back ? from : store.result, !!(from && from.back));
+// 다시 열었을 때 사진 바로 아래: 이번 달에 다 쓰는 날과 남은 날, 지난번에 정한 값, 그 뒤 새로 들어온 주.
+function drawAgain(plan, u) {
+  const a = againWords(plan, u), box = $('#again'), day = box.querySelector('[data-do=day]'), floor = verdicts(store.result.need).find(v => v.ok), late = !!seen && seen < D.latest;
+  box.querySelector('strong').textContent = a.head; box.querySelector('span').textContent = a.tail;
+  day.hidden = !a.ym; day.dataset.ym = a.ym || ''; day.textContent = '달력에 담기';
+  $('#again-from').textContent = `지난번에 고른 속도 ${floor ? LABEL[floor.speed] : '5Mbps도 느림'}, ${plan.label.split(' + 다 쓰면')[0]} 구성, 한 달 ${u}GB로 계산`;
+  $('#again-week').hidden = !late;
+  if (late) { const n = newPlans(D.plans, seen, D.latest); $('#again-week span').textContent = `${week(D.latest)} 주 답에 지난번에 없던 구성 ${n ? n + '개' : '없음'}`; }
+  document.documentElement.classList.add('again'); document.documentElement.classList.toggle('news', late);
+  box.classList.add('on');
+}
+const redraw = () =>drawCalc(from && from.back ? from : store.result, !!(from && from.back));
 
 function download(text, name) {
   const a = document.createElement('a');
@@ -236,10 +253,9 @@ async function act(b) {
     download(icsFor(b.dataset.label, ym, months), 'halin-kkeut.ics');
     b.textContent = '달력 파일을 만들었습니다';
   } else if (b.dataset.do === 'day') {
-    const ics = dayIcs(planNow(from && from.back ? from : r), readUse(use.value), ymSel.value, `${location.origin}${location.pathname}#plans`);
+    const ics = dayIcs(planNow(from && from.back ? from : r), readUse(use.value) ?? readUse(store.use) ?? readUse(use.defaultValue), b.dataset.ym || ymSel.value, `${location.origin}${location.pathname}#plans`);
     if (ics) { download(ics, 'da-sseun-nal.ics'); b.textContent = '달력 파일을 만들었습니다'; }
-  } else if (b.dataset.use) { use.value = b.dataset.use; store.use = b.dataset.use; save(); redraw(); }
-  else if (b.dataset.plan) { store.plan = b.dataset.plan; save(); redraw(); $('#calc').scrollIntoView({ block: 'start' }); }
+  } else if (b.dataset.plan) { store.plan = b.dataset.plan; save(); redraw(); $('#calc').scrollIntoView({ block: 'start' }); }
   else if (b.dataset.do === 'line') { measure(b); }
   else if (b.dataset.try) { const [s, i] = b.dataset.try.split(','); setSpeed(Number(s)); setItem(i); $('#stage').scrollIntoView({ block: 'center' }); }
 }
@@ -277,6 +293,7 @@ async function loadWeek(again) {
     const when = new Date(j.checked).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
     if (j.status === 'error') { $('#week-down-when').textContent = when; $('#week-down-why').textContent = j.error; show('down'); }
     else { $('#week-when').textContent = `${week(j.week)} 주${j.status === 'ok' ? `, 마지막 확인 ${when}` : ''}`; show('ok'); }
+    if (store.result) { store.seen = j.week; save(); } // 다음에 열 때 이 주 뒤로 새로 들어온 것을 알린다
     render();
   } catch (e) {
     $('#week-why').textContent = e.name === 'AbortError' ? '15초 동안 답이 없음' : e.name === 'TypeError' ? '연결 안 됨' : e.name === 'SyntaxError' ? '자료 형식이 다름' : e.message;
@@ -300,7 +317,7 @@ for (const ev of ['contextmenu', 'selectstart', 'dragstart']) hold.addEventListe
 hold.addEventListener('touchstart', e => e.preventDefault(), { passive: false }); // 아이폰에서 길게 누를 때 글자 선택과 돋보기를 막는다
 hold.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) press(e); });
 hold.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') release(); });
-document.addEventListener('click', e => { const b = e.target.closest('[data-do],[data-save],[data-try],[data-use],[data-plan]'); if (b) act(b); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-do],[data-save],[data-try],[data-plan]'); if (b) act(b); });
 use.addEventListener('input', () => { if (readUse(use.value) !== null) { store.use = use.value; save(); } redraw(); });
 ymSel.addEventListener('change', redraw);
 planSel.addEventListener('change', () => { store.plan = planSel.value; save(); redraw(); });
@@ -329,7 +346,7 @@ for (const el of $$('input[type=month]')) if (!el.value) el.value = new Date().t
 if (readUse(store.use) !== null) use.value = store.use;
 const months = monthsFrom(new Date(), 12);
 if (ymSel.options[0].value !== months[0]) ymSel.innerHTML = months.map(m => `<option value="${m}">${m.slice(0, 4)}년 ${Number(m.slice(5))}월</option>`).join('');
-ymSel.value = months[1];
+ymSel.value = again && againWords(planNow(store.result), readUse(use.value)).ym || months[1]; // 다시 연 사람에게는 위에 적은 달의 달력을 먼저 보인다
 const age = (Date.now() - new Date(D.latest + 'T00:00:00+09:00')) / 864e5;
 if (age > 16) $('#fresh').textContent = `새 주 자료를 아직 받지 못했습니다. 마지막 측정 주는 ${week(D.latest)}입니다.`;
 resetHold();

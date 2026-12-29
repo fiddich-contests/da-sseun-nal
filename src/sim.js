@@ -121,8 +121,25 @@ export function runOutWords(plan, use, ym) {
   } else {
     head = `${plan.label}는 ${m}월 ${days}일, 말일에 ${r.slowDays ? '' : '딱 맞게 '}다 씁니다.`; tail = r.slowDays ? `그날 남은 시간만 ${sp}입니다.` : `${sp}로 느려지는 날이 없습니다.`; short = `${m}월 ${days}일(말일)에 다 씀`;
   }
-  return { ...r, days, m, speed: p.speed, sp, head, tail, short };
+  return { ...r, days, m, speed: p.speed, sp, daily: p.daily, base: p.base, rest: left, head, tail, short };
 }
+
+// 다시 열었을 때 맨 먼저 보일 말: 이번 달(한국 시각)에 다 쓰는 날과 오늘부터 남은 날. 그날이 지났으면 다음 달 날짜도 적는다.
+// ym 은 달력에 담을 달이고, 담을 날이 없으면 null 이다.
+export function againWords(plan, use, now = new Date()) {
+  const [ym, next] = monthsFrom(now, 1), today = new Date(+now + 9 * 3600e3).getUTCDate(), w = runOutWords(plan, use, ym), left = w.out - today;
+  if (!w.out) return { ym: null, head: '이번 달에는 다 쓰지 않습니다', tail: `말일에 ${w.rest} 남음` };
+  const on = `${w.m}월 ${w.out}일`;
+  if (left < 0) {
+    const n = runOutWords(plan, use, next);
+    return { ym: n.out ? next : null, head: `이번 달은 ${on}에 다 썼습니다`, tail: n.out ? `다음 달은 ${n.m}월 ${n.out}일` : '다음 달에는 다 쓰지 않음' };
+  }
+  const after = w.daily ? (w.slowDays ? `그 뒤 매일 ${w.daily}GB 다음은 ${w.sp}` : `그 뒤 매일 ${w.daily}GB 안`) : w.out < w.days ? `그 뒤 ${w.days - w.out}일은 ${w.sp}` : '그날이 말일';
+  return { ym, head: left ? `이번 달은 ${on}에 다 씁니다` : `오늘(${on}) 다 씁니다`, tail: `${left ? `${left}일 남음, ` : ''}${after}` };
+}
+
+// 지난번에 본 주에는 없다가 이번 주 AI 답에 나온 구성의 수
+export const newPlans = (plans, seen, week) => plans.filter(p => p.byWeek[week] > 0 && !(p.byWeek[seen] > 0)).length;
 
 // 한 달 달력. 칸에 찬 물의 높이는 그날 제 속도로 쓴 몫이고, 느린 속도가 섞이는 날에는 그 속도 굵기의 물줄기가 선다.
 export function calendar(plan, use, ym) {
@@ -158,5 +175,5 @@ export function weekBlock(j) {
   const day = w => `${Number(w.slice(5, 7))}월 ${Number(w.slice(8))}일`;
   const rows = j.plans.filter(p => p.byWeek[j.week] > 0).sort((a, b) => b.byWeek[j.week] - a.byWeek[j.week]);
   const list = rows.map(p => `<li><a href="plan/${p.slug}/"><strong>${p.label}</strong><span><b>${p.byWeek[j.week]}편</b>${j.prev ? `, 지난주 ${p.byWeek[j.prev] || 0}편` : ''}</span></a><a class="q" href="${p.url}">GenRank.com 질문</a></li>`).join('');
-  return `<h3>이번 주(${day(j.week)}) AI 답 ${j.weekAnswers}편에 나온 구성</h3><ul class="rows">${list}</ul>`;
+  return `<h2>이번 주(${day(j.week)}) AI 답 ${j.weekAnswers}편에 나온 구성</h2><ul class="rows">${list}</ul>`;
 }

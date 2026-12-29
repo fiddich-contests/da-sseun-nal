@@ -12,11 +12,13 @@ const SIZES = [[320, 568], [360, 740], [375, 667], [390, 844], [412, 915], [430,
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const browser = await puppeteer.launch({ executablePath: process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
 
-// 사람마다 저장된 결과가 섞이지 않게 창을 따로 연다. block 을 주면 그 주소의 요청을 끊는다(자료를 못 받는 상황).
-async function open(w, h, block) {
+// 사람마다 저장된 결과가 섞이지 않게 창을 따로 연다. block 을 주면 그 주소의 요청을 끊고(자료를 못 받는 상황),
+// kept 를 주면 전에 재 본 사람의 기기처럼 그 값을 넣어 두고 연다.
+async function open(w, h, { block, kept } = {}) {
   const page = await (await browser.createBrowserContext()).newPage();
   await page.setViewport({ width: w, height: h, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   if (block) { await page.setRequestInterception(true); page.on('request', r => (block.test(r.url()) ? r.abort() : r.continue())); }
+  if (kept) await page.evaluateOnNewDocument(v => localStorage.setItem('dasseunnal:1', v), JSON.stringify(kept));
   await page.goto(root, { waitUntil: 'networkidle0' });
   return page;
 }
@@ -27,6 +29,7 @@ async function hold(page, ms) {
   await page.touchscreen.touchEnd();
   await sleep(300);
 }
+const KEPT = { result: { t: 3.5, speed: 1, waited: false, need: 1.83, week: '2026-12-27' }, use: '25.6', seen: '2026-12-27' };
 const weekState = (page, name) => page.waitForFunction(n => !document.querySelector(`#week [data-state="${n}"]`).hidden, { timeout: 20000 }, name);
 
 // 첫 화면: 스크롤하지 않고 보이는 것
@@ -77,25 +80,32 @@ try {
     const verdictIn = await page.$eval('#verdict', e => { const b = e.getBoundingClientRect(); return !e.hidden && b.top >= 0 && b.bottom <= innerHeight; });
     if (w === 390) {
       shots.push(['손을 뗀 순간: 결과가 사진 자리에', await page.screenshot({ encoding: 'base64' })]);
-      await page.$eval('#plan', e => e.scrollIntoView({ block: 'start' }));
-      shots.push(['다 쓰는 날: 참는 속도의 구성을 달력으로', await page.screenshot({ encoding: 'base64' })]);
-      await page.$eval('#tiers', e => e.scrollIntoView({ block: 'start' }));
-      shots.push(['요금제 가르기: 구성마다 다 쓰는 날', await page.screenshot({ encoding: 'base64' })]);
+      await page.$eval('#found', e => e.scrollIntoView({ block: 'start' }));
+      shots.push(['찾은 것: 칸 하나가 답 한 편', await page.screenshot({ encoding: 'base64' })]);
+      await page.$eval('#plans', e => e.scrollIntoView({ block: 'start' }));
+      shots.push(['다 쓰는 날: 입력 한 줄, 결과 한 줄, 달력', await page.screenshot({ encoding: 'base64' })]);
       await page.evaluate(() => scrollTo(0, 0));
     }
     await weekState(page, 'ok');
     await page.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = true; }));
-    rows.push({ w, h, first, verdictIn, ...(await page.evaluate(wholePage)) });
+    const row = { w, h, first, verdictIn, ...(await page.evaluate(wholePage)) };
     await page.browserContext().close();
+    // 전에 재 본 사람이 다시 열었을 때: 사진 바로 아래 줄과 꾹 누르는 단추가 어디까지 오는지
+    const back = await open(w, h, { kept: KEPT });
+    await sleep(1500);
+    row.back = await back.evaluate(() => { const b = s => document.querySelector(s).getBoundingClientRect(); return { stage: `${Math.round(b('#stage').width)}×${Math.round(b('#stage').height)}`, line: Math.round(b('#again').bottom), hold: Math.round(b('#hold').bottom), over: document.documentElement.scrollWidth - innerWidth }; });
+    if (w === 390) shots.splice(3, 0, ['다시 열었을 때: 이번 달에 다 쓰는 날부터', await back.screenshot({ encoding: 'base64' })]);
+    rows.push(row);
+    await back.browserContext().close();
   }
   // 이번 주 자료를 못 받았을 때
-  const page = await open(390, 844, /data\/latest\.json/);
+  const page = await open(390, 844, { block: /data\/latest\.json/ });
   await weekState(page, 'fail');
   await page.$eval('#week', e => e.scrollIntoView({ block: 'start' }));
   shots.push(['자료를 못 받았을 때: 안내와 다시 불러오기', await page.screenshot({ encoding: 'base64' })]);
   await page.browserContext().close();
 
-  // 화면 그림 다섯 장을 한 장으로
+  // 화면 그림 여섯 장을 한 장으로
   const sheet = await browser.newPage();
   await sheet.setViewport({ width: shots.length * (390 + 28) + 28, height: 844 + 28 + 64, deviceScaleFactor: 1 });
   await sheet.setContent(`<body style="margin:0;padding:28px 28px 0;display:flex;gap:28px;background:#eef2f5;font:600 17px/1.4 -apple-system,'Apple SD Gothic Neo',sans-serif;color:#14181c">${shots.map(([t, png]) => `<figure style="margin:0;width:390px"><img src="data:image/png;base64,${png}" width="390" height="844" style="display:block;outline:1px solid #cfd7dd"><figcaption style="padding:12px 0 0">${t}</figcaption></figure>`).join('')}</body>`);
@@ -110,8 +120,15 @@ const table = [
   '|---|---|---|---|---|---|---|---|',
   ...rows.map(r => `| ${r.w}×${r.h} | ${r.over > 0 || r.first.over > 0 ? r.over + 'px' : '없음'} | ${yes(r.first.holdBottom <= r.h)} (단추 아래 끝 ${r.first.holdBottom}/${r.h}, 사진 ${r.first.stage}, 설명 ${r.first.whyLines}줄, 머리말 ${r.first.topLines}줄) | ${yes(r.verdictIn)} | ${r.cal} | ${r.font.px}px ("${r.font.t}") | ${r.tap.h}px ("${r.tap.t}") | ${r.contrast.ratio}:1 ("${r.contrast.t}") |`),
   '',
+  '전에 재 본 사람이 다시 열었을 때(사진 바로 아래에 이번 달에 다 쓰는 날 한 줄이 더 있다):',
+  '',
+  '| 화면 | 가로 넘침 | 사진 | 그 줄의 아래 끝 | 단추의 아래 끝 |',
+  '|---|---|---|---|---|',
+  ...rows.map(r => `| ${r.w}×${r.h} | ${r.back.over > 0 ? r.back.over + 'px' : '없음'} | ${r.back.stage} | ${r.back.line}/${r.h} | ${r.back.hold}/${r.h} |`),
+  '',
   `글자 ${Math.min(...rows.map(r => r.texts))}곳 이상, 누르는 것 ${Math.min(...rows.map(r => r.taps))}개 이상을 쟀다. 문장 속 링크 ${rows[3].inline}개는 글줄 높이(${rows[3].inlineH}px)대로이고 위 표의 누르는 것에서 뺐다. 누르는 동안 물색이 차오르는 단추 위의 흰 글자 대비는 ${rows[3].onWater}:1이다.`,
 ].join('\n');
 const doc = readFileSync(at('phone.md'), 'utf8');
 writeFileSync(at('phone.md'), doc.replace(/(<!-- 잰 값 -->)[\s\S]*?(<!-- \/잰 값 -->)/, `$1\n${table}\n$2`));
 console.log(table);
+process.exit(); // 크롬이 띄운 업데이트 도우미가 출력 통로를 쥐고 있으면 저절로 끝나지 않는다
