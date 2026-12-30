@@ -1,6 +1,6 @@
 // 다 쓴 날: 고른 속도로 받았다면 지금까지 도착했을 바이트만큼만 사진과 영상을 보여 준다.
 // 사진은 파일 안 줄마다의 실제 바이트 위치(D.photos[].rows), 영상은 0.1초마다 필요한 바이트(D.videos[].need)를 쓴다.
-import { SPEEDS, photoRows, bufferedSeconds, needMbps, verdicts, icsFor, shareQuery, readShare, weekBlock, readUse, runOutWords, againWords, newPlans, calendar, dayIcs, monthsFrom, pickPlan } from './sim.js';
+import { SPEEDS, photoRows, bufferedSeconds, needMbps, verdicts, icsFor, shareQuery, readShare, weekBlock, readUse, slowWords, runOutWords, againWords, newPlans, calendar, dayIcs, monthsFrom, pickPlan } from './sim.js';
 
 const D = JSON.parse(document.getElementById('d').textContent);
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -129,15 +129,18 @@ function record(t, waited) {
   if (navigator.vibrate) navigator.vibrate(30);
 }
 
-// 결과 한 건을 문장으로. who는 '' (나) 또는 '받은 사람'.
+// 결과 한 건을 문장으로. 느림이 먼저다: 참은 시간과 속도(head), 여섯 장이 다 뜨는 시간(slow), 참는 속도(floor), 그 시간에 맞추려면 필요한 속도(need).
+// who는 '' (나) 또는 '받은 사람'.
 function words(r, who) {
-  const v = verdicts(r.need), ok = v.filter(x => x.ok).map(x => LABEL[x.speed]), no = v.filter(x => !x.ok).map(x => LABEL[x.speed]);
-  const need = `<span class="nb">${needText(r.need)}</span>`; // 줄 끝에서 '1.'과 '1Mbps'로 갈리지 않게 한다
-  const head = r.waited ? `${who ? who + '은 ' : ''}${LABEL[r.speed]}로 ${sec(r.t)}를 끝까지 기다렸습니다.` : `${who ? who + '은 ' : ''}${sec(r.t)}에 손을 뗐습니다.`;
-  const body = r.waited
-    ? `${LABEL[r.speed]}는 참는 속도입니다.${who ? '' : r.speed > 0.4 ? ' 더 느린 빨대를 골라 다시 눌러 보세요.' : ''}`
-    : ok.length ? `사진 6장이 그 안에 뜨려면 ${need}가 필요합니다. ${no.length ? no.join(', ') + '는 못 참고 ' : ''}${ok[0]}부터 참습니다.` : `사진 6장이 그 안에 뜨려면 ${need}가 필요합니다. 5Mbps도 느리게 느낍니다.`;
-  return { head, body, floor: ok[0] || '5Mbps' };
+  const v = verdicts(r.need), ok = v.filter(x => x.ok).map(x => LABEL[x.speed]), no = v.filter(x => !x.ok).map(x => LABEL[x.speed]), by = who ? who + '은 ' : '';
+  return {
+    head: r.waited ? `${by}${LABEL[r.speed]}로 ${sec(r.t)}를 끝까지 기다렸습니다.` : `${by}${LABEL[r.speed]}에서 ${sec(r.t)}에 손을 뗐습니다.`,
+    slow: slowWords(TOTAL, r),
+    floor: r.waited ? `${LABEL[r.speed]}는 참는 속도입니다.${who || r.speed === 0.4 ? '' : ' 더 느린 빨대를 골라 다시 눌러 보세요.'}`
+      : ok.length ? `${no.length ? no.join(', ') + '는 못 참고 ' : ''}${ok[0]}부터 참습니다.` : '5Mbps도 느리게 느낍니다.',
+    need: r.waited ? '' : `사진 여섯 장이 그 안에 뜨려면 <span class="nb">${needText(r.need)}</span>가 필요합니다.`, // 줄 끝에서 '1.'과 '1Mbps'로 갈리지 않게 한다
+    least: ok[0] || '5Mbps',
+  };
 }
 
 // 사진 자리 안에 바로 뜨는 결과. 손을 뗀 순간과, 답으로 온 링크를 열었을 때 보인다.
@@ -145,6 +148,7 @@ function showVerdict(html) { verdict.innerHTML = html; verdict.hidden = false; }
 
 function render(justNow) {
   const r = store.result, reply = from && from.back ? from : null, invite = from && !from.back ? from : null;
+  const send = invite ? '내 결과 돌려보내기' : '이 느림을 가족에게 보내기'; // 받은 사람 화면은 내가 잰 속도로 차오른다
   const shown = reply || r; // 요금제를 가르는 기준: 답으로 온 결과가 있으면 그 사람, 없으면 나
   // 받은 사람에게는 부탁하는 말만 보인다. 보낸 사람의 시간을 먼저 보면 따라 하게 되므로 손을 뗀 뒤 결과에서만 보여 준다.
   if (invite) why.innerHTML = `요금제를 <b>이 속도</b>로 바꿔도 괜찮은지 눌러서 알려 주세요.`;
@@ -152,18 +156,18 @@ function render(justNow) {
 
   if (justNow && r) {
     const w = words(r, '');
-    showVerdict(`<strong>${w.head}</strong><p>${invite ? `보낸 사람은 ${sec(invite.t)}였습니다. ` : ''}${w.body}</p><div class="acts"><a class="act on" href="#plans">이 속도로 요금제 가르기</a><button class="act" data-do="share">${invite ? '내 결과 돌려보내기' : '가족에게 보내기'}</button></div>`);
+    showVerdict(`<strong>${w.head}</strong><p>${invite ? `보낸 사람은 ${sec(invite.t)}였습니다. ` : ''}${w.slow}<br>${w.floor}</p><div class="acts"><button class="act on" data-do="share">${send}</button><a class="act" href="#plans">이 속도로 요금제 가르기</a></div>`);
   } else if (reply && !justNow) {
     const w = words(reply, '받은 사람');
-    showVerdict(`<strong>${w.head}</strong><p>내가 보낼 때는 ${sec(reply.back)}였습니다. ${w.body}</p><div class="acts"><a class="act on" href="#plans">받은 사람이 참는 속도로 요금제 가르기</a></div>`);
+    showVerdict(`<strong>${w.head}</strong><p>내가 보낼 때는 ${sec(reply.back)}였습니다. ${w.slow}<br>${w.floor}</p><div class="acts"><a class="act on" href="#plans">받은 사람이 참는 속도로 요금제 가르기</a></div>`);
   }
 
   let html = '';
   if (r) {
     const w = words(r, '');
-    html += `<strong>${w.head} ${w.body}</strong><div class="acts"><button class="act" data-do="share">${invite ? '내 결과 돌려보내기' : '가족에게 보내기'}</button><button class="act" data-do="ask" data-floor="${w.floor}">AI에게 다시 물을 문장 복사</button></div>`;
+    html += `<strong>${w.head} ${w.floor}</strong>${w.need && `<p class="note">${w.need}</p>`}<div class="acts"><button class="act" data-do="share">${send}</button><button class="act" data-do="ask" data-floor="${w.least}">AI에게 다시 물을 문장 복사</button></div>`;
   }
-  if (reply) { const w = words(reply, '받은 사람'); html += `<p>${w.head} ${w.body} 아래 요금제는 받은 사람이 참는 속도로 갈랐습니다.</p>`; }
+  if (reply) { const w = words(reply, '받은 사람'); html += `<p>${w.head} ${w.floor} 아래 요금제는 받은 사람이 참는 속도로 갈랐습니다.</p>`; }
   const saved = Object.entries(store.saved || {});
   if (saved.length) {
     html += '<h3>담아 둔 구성</h3><ul class="rows">' + saved.map(([key, s]) => {
@@ -203,7 +207,8 @@ function drawCalc(shown, reply) {
   if (again) drawAgain(plan, bad ? readUse(store.use) ?? readUse(use.defaultValue) : u);
   if (bad) { $('#day-none').hidden = true; return; }
   const w = runOutWords(plan, u, ymSel.value);
-  $('#next p').textContent = `한 달 ${u}GB를 쓰면 ${w.head} ${w.tail}`;
+  $('#next p').textContent = `한 달 ${u}GB를 쓰면 ${w.m}월${w.out ? ` ${w.out}일에 ${w.daily ? `기본 ${w.base}GB를 ` : ''}다 씁니다` : '에는 다 쓰지 않습니다'}.`;
+  $('#next .note').textContent = `${plan.label} 구성입니다. ${w.tail}`;
   $('#keep').hidden = !store.result || !kept;
   $('#date strong').textContent = w.head; $('#date span').textContent = w.tail;
   $('#date-ok').textContent = shown ? `${w.sp}는 ${reply ? '받은 사람이 ' : ''}${ok(w.speed) ? '참는' : '못 참는'} 속도입니다.` : '';
@@ -217,9 +222,9 @@ function drawAgain(plan, u) {
   const a = againWords(plan, u), box = $('#again'), day = box.querySelector('[data-do=day]'), floor = verdicts(store.result.need).find(v => v.ok), late = !!seen && seen < D.latest;
   box.querySelector('strong').textContent = a.head; box.querySelector('span').textContent = a.tail;
   day.hidden = !a.ym; day.dataset.ym = a.ym || ''; day.textContent = '달력에 담기';
-  $('#again-from').textContent = `지난번에 고른 속도 ${floor ? LABEL[floor.speed] : '5Mbps도 느림'}, ${plan.label.split(' + 다 쓰면')[0]} 구성, 한 달 ${u}GB로 계산`;
+  $('#again-from').textContent = `지난번 값: ${plan.label}, 한 달 ${u}GB${floor ? '' : ', 5Mbps도 느림'}`;
   $('#again-week').hidden = !late;
-  if (late) { const n = newPlans(D.plans, seen, D.latest); $('#again-week span').textContent = `${week(D.latest)} 주 답에 지난번에 없던 구성 ${n ? n + '개' : '없음'}`; }
+  if (late) { const n = newPlans(D.plans, seen, D.latest); $('#again-week a').textContent = `${week(D.latest)} 주 답에 지난번에 없던 구성 ${n ? n + '개' : '없음'}`; }
   document.documentElement.classList.add('again'); document.documentElement.classList.toggle('news', late);
   box.classList.add('on');
 }

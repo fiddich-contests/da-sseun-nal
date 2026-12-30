@@ -27,9 +27,9 @@
 쓰는 순서입니다. 꾹 누르는 단추까지가 스크롤 없이 한 화면에 들어옵니다.
 
 1. 제목과 한 줄 설명, 빨대 네 개(속도 고르기)
-2. 사진 여섯 장과 초 시계. 손을 뗀 결과도 이 자리 아래쪽, 누르던 단추 바로 위에 뜹니다
+2. 사진 여섯 장과 초 시계. 손을 뗀 결과도 이 자리 아래쪽, 누르던 단추 바로 위에 뜹니다. 참은 시간과 속도, 여섯 장이 다 뜨기까지 남은 시간, 참는 속도, '이 느림을 가족에게 보내기' 순서입니다
 3. 전에 재 본 사람에게는 이번 달에 다 쓰는 날과 남은 날, 달력에 담기
-4. 꾹 누르는 단추. 처음 재 본 사람에게는 손을 뗀 다음 그 아래에 다 쓰는 날과, 이 기기에 무엇이 남는지가 나옵니다
+4. 꾹 누르는 단추. 처음 재 본 사람에게는 손을 뗀 다음 그 아래에 다 쓰는 날 한 줄과, 이 기기에 무엇이 남는지가 나옵니다
 5. 받을 것 고르기(사진, 영상 480p, 720p, 1080p), 내 사진 한 장으로 기다려 보기
 6. AI 답을 읽고 찾은 것
 7. 이번 주 AI 답에 나온 구성과, 늦거나 못 받았을 때의 안내
@@ -44,12 +44,13 @@
 /* 사진 크기는 화면 높이에서 나머지 높이를 뺀 값으로 정한다. 높이 568인 화면에서도 단추가 잘리지 않는다 */
 .stage{aspect-ratio:4/5;width:min(100%,calc((100svh - var(--low,284px))*.8));min-width:200px}
 h1{font-size:clamp(19px,5.6vw,25px)}
-/* 전에 재 본 사람에게는 사진 아래 한 줄이 더 있어서 그만큼 사진을 줄인다. 아주 낮은 화면에서는 설명 줄을 뺀다 */
+/* 전에 재 본 사람에게는 사진 아래 한 줄이 더 있어서 그만큼 사진을 줄인다. 폭이 좁으면 그 줄이 꺾이는 만큼 더 줄이고, 낮은 화면에서는 설명을 빼고 사진 자리를 가로로 넓게 쓴다 */
 .again{--low:380px}
-@media (max-height:640px){.again .why,#again-from{display:none}}
+@media (max-width:374px){.again{--low:416px}}
+@media (max-height:700px){.again .why,#again-from{display:none}.again{--low:345px}.news{--low:368px}.again .stage{aspect-ratio:auto;width:100%;height:calc(100svh - var(--low));min-height:196px}}
 /* 폭 340 이하: 머리말 간격, 손을 뗀 결과 상자, 달력 칸 사이를 줄이고 구성 고르기를 다음 줄로 */
 @media (max-width:340px){.top span{gap:8px;letter-spacing:-.02em}}
-@media (max-width:340px){.verdict{padding:8px 10px 10px}.verdict p{font-size:13px}.verdict .act{flex:1 1 100%}}
+@media (max-width:340px){.verdict{padding:8px 10px 10px}.verdict p{font-size:13px}.verdict .act{flex:1 1 120px;padding:0 9px;line-height:1.3;text-align:left}}
 @media (max-width:340px){.cal{gap:1px}.cal .d{padding:0 3px}.cal .out{padding:0 1.5px}.calc .row{flex-wrap:wrap}#plan{flex:1 1 100%}}
 /* 넓은 화면에서는 사진이 400px보다 커지지 않는다 */
 @media (min-width:700px){.stage{width:min(100%,400px)}}

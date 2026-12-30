@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync, rmSync, readdirSync } from 'node:fs';
 import { lines, sentences, speedsIn, claims, unlimited, plans, extract, merge } from '../lib/extract.mjs';
 import { facts, PLAN_KEYS, planSlug, planLabel, USAGE, usageGb } from '../lib/facts.mjs';
-import { photoRows, bufferedSeconds, playback, needMbps, verdicts, icsFor, planParts, monthOf, monthsFrom, readUse, runOut, runOutWords, calendar, dayIcs, pickPlan, againWords, newPlans } from '../src/sim.js';
+import { photoRows, bufferedSeconds, playback, needMbps, verdicts, icsFor, planParts, monthOf, monthsFrom, readUse, runOut, runOutWords, calendar, dayIcs, pickPlan, againWords, newPlans, slowWords } from '../src/sim.js';
 import { completedWeeks, genrank, collect, latestFile, API, QUESTIONS } from '../build.mjs';
 import { jpegRows } from '../lib/media-map.mjs';
 import { weekBlock } from '../src/sim.js';
@@ -88,6 +88,16 @@ test('참은 시간에서 필요한 속도와 판정을 낸다', () => {
   assert.equal(needMbps(1e6, 8, 1, true), 1);
   assert.deepEqual(verdicts(2).map(v => v.ok), [false, false, true, true]);
   assert.deepEqual(verdicts(1).map(v => v.ok), [false, true, true, true]);
+});
+
+test('손을 뗀 결과는 여섯 장이 다 뜨는 시간과 남은 시간을 먼저 말한다', () => {
+  assert.equal(slowWords(795700, { t: 3.5, speed: 1 }), '사진 여섯 장이 다 뜨는 6.4초까지 2.9초 남았습니다.');
+  assert.equal(slowWords(795700, { t: 3.5, speed: 0.4 }), '사진 여섯 장이 다 뜨는 15.9초까지 12.4초 남았습니다.');
+  assert.equal(slowWords(795700, { t: 6.4, speed: 1 }), '사진 여섯 장이 다 뜨는 데는 6.4초입니다.'); // 다 뜨기 직전에 떼면 0.0초 남았다고 하지 않는다
+  assert.equal(slowWords(795700, { t: 6.4, speed: 1, waited: true }), '사진 여섯 장이 다 뜨는 시간입니다.');
+  const js = readFileSync(new URL('../site/app.js', import.meta.url), 'utf8'), box = js.slice(js.indexOf('if (justNow && r)'), js.indexOf('} else if (reply && !justNow)'));
+  const at = ['w.head', 'w.slow', 'w.floor', 'data-do="share"', 'href="#plans"'].map(x => box.indexOf(x));
+  assert.ok(at.every((x, i) => x > (at[i - 1] ?? 0)), at.join()); // 느림, 가족에게 보내기, 요금제 순서
 });
 
 test('달력 파일은 할인이 끝나는 달 1일의 일주일 전이다', () => {
