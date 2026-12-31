@@ -105,13 +105,6 @@ export function pickPlan(plans, speed, week) {
   return plans.filter(p => p.speed === speed).sort((a, b) => (b.byWeek[week] || 0) - (a.byWeek[week] || 0))[0] || plans[0];
 }
 
-// 손을 뗀 결과를 느림으로 읽어 준다: 그 속도에서 사진 여섯 장(bytes)이 다 뜨는 시간과, 손을 뗀 뒤 남은 시간.
-export function slowWords(bytes, r) {
-  const full = Math.round(bytes * 8 / r.speed / 1e5) / 10, rest = Math.round((full - r.t) * 10) / 10;
-  if (r.waited) return '사진 여섯 장이 다 뜨는 시간입니다.';
-  return rest > 0 ? `사진 여섯 장이 다 뜨는 ${full.toFixed(1)}초까지 ${rest.toFixed(1)}초 남았습니다.` : `사진 여섯 장이 다 뜨는 데는 ${full.toFixed(1)}초입니다.`;
-}
-
 // 날짜 계산을 문장으로 옮긴다. head 는 굵게 적는 줄, tail 은 그 뒤 설명, short 는 목록에 적는 짧은 말. plan 은 { key, label }.
 export function runOutWords(plan, use, ym) {
   const p = planParts(plan.key), { m, days } = monthOf(ym), r = runOut(p, use, days);

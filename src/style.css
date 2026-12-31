@@ -15,16 +15,14 @@ a{color:var(--water);text-underline-offset:3px}
 @media (max-width:340px){.top span{gap:8px;letter-spacing:-.02em}}
 /* @body */
 [hidden]{display:none!important}
-button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-touch-callout:none}
-button,.stage{user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 :focus-visible{outline:3px solid var(--water);outline-offset:2px}
-h1,h2,.result>strong,#again strong,.count b{letter-spacing:-.03em}
-h1{font-size:clamp(19px,5.6vw,25px);line-height:1.3;margin:2px 0 4px}
+h1{font-size:clamp(19px,5.6vw,25px);line-height:1.3;letter-spacing:-.03em;margin:2px 0 4px}
 .why{margin:0 0 8px;font-size:clamp(13px,3.6vw,14px);line-height:1.4;color:var(--sub);letter-spacing:-.02em}
 .why b{color:var(--ink)}
 /* 받은 링크(주소에 값이 있음)로 열면 동작 파일이 그 값을 읽을 때까지 설명과 속도 고르기를 비워 둔다. 기본 1Mbps 화면이 잠깐 보였다 바뀌지 않는다 */
 .wait .why,.wait .straws{visibility:hidden}
-h2{font-size:20px;line-height:1.35;margin:44px 0 10px}
+h2{font-size:20px;line-height:1.35;letter-spacing:-.03em;margin:44px 0 10px}
 h3{font-size:16px;margin:22px 0 4px}
 p{margin:8px 0}
 /* 작은 글자는 모두 13px, 옅은 먹색 하나 */
@@ -39,7 +37,7 @@ small,.sub,.note,.src,.state,.straws button,.items button,.rows span,.rows .q,bl
 @keyframes flow{to{background-position:0 12px}}
 
 /* 무대: 사진 여섯 장이 받은 바이트만큼만 보인다. --low 는 사진을 뺀 나머지(머리말부터 꾹 누르는 단추까지)의 높이 */
-.stage{position:relative;margin:0 auto;aspect-ratio:4/5;width:min(100%,calc((100svh - var(--low,284px))*.8));min-width:200px;background:var(--wet);overflow:hidden}
+.stage{position:relative;margin:0 auto;aspect-ratio:4/5;width:min(100%,calc((100svh - var(--low,284px))*.8));min-width:200px;background:var(--wet);overflow:hidden;user-select:none;-webkit-user-select:none}
 .tiles{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);height:100%;gap:1px}
 .tiles img,.stage video{display:block;width:100%;height:100%;min-height:0;object-fit:cover;-webkit-touch-callout:none;pointer-events:none}
 .js .tiles img{clip-path:inset(0 0 100% 0)}
@@ -47,6 +45,15 @@ small,.sub,.note,.src,.state,.straws button,.items button,.rows span,.rows .q,bl
 .stage video{position:absolute;inset:0;background:var(--wet) url(media/sea-poster.jpg) center/cover}
 .clock{position:absolute;left:0;bottom:0;background:#fff;padding:2px 10px 0 0;font-size:40px;line-height:1.1;font-weight:800;letter-spacing:-.04em}
 .clock small{font-size:16px;color:var(--ink)}
+/* 손을 뗀 순간의 결과는 사진 자리 안에 뜬다 */
+.verdict{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:3px solid var(--water);padding:10px 12px 12px;max-height:100%;overflow:auto}
+.verdict strong{display:block;font-size:clamp(19px,5.4vw,23px);line-height:1.3;letter-spacing:-.03em}
+.verdict p{margin:4px 0 0;font-size:14px;line-height:1.45}
+.verdict .acts{margin-top:10px}
+.nb{white-space:nowrap}
+@media (max-width:340px){.verdict{padding:8px 10px 10px}.verdict p{font-size:13px}.verdict .act{flex:1 1 100%}}
+.straws [data-ok=true]{color:var(--water);font-weight:700}
+.straws [data-ok=false]{text-decoration:line-through}
 .state{margin:6px 0 8px;min-height:21px;text-align:center}
 
 .hold{position:relative;display:block;width:100%;min-height:60px;background:var(--ink);color:#fff;font-weight:700;font-size:17px;line-height:1.25;overflow:hidden;touch-action:none}
@@ -54,29 +61,26 @@ small,.sub,.note,.src,.state,.straws button,.items button,.rows span,.rows .q,bl
 .hold::before{content:"";position:absolute;inset:0;background:var(--water);transform:scaleX(var(--p,0));transform-origin:left}
 .hold span{position:relative}
 /* 다시 열었을 때: 사진 바로 아래에 이번 달 다 쓰는 날과 남은 날. 자리는 처음 그릴 때부터 비워 두고(again, news) 글이 채워지면 보인다 */
-#again{display:none;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;margin-top:8px;padding:8px 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line);font-size:14px;line-height:1.4}
+#again{display:none;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;margin-top:8px;padding:8px 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line);font-size:14px;line-height:1.4}
 #again:not(.on){visibility:hidden}
 #again p{margin:0}
-#again .act{padding:0 9px}
-#again strong{display:block;font-size:clamp(15px,4.4vw,17px)}
+#again strong{display:block;font-size:17px;letter-spacing:-.03em}
 #again .note{grid-column:1/-1}
 .again{--low:380px}
 .news{--low:404px}
 .again #again{display:grid}
-/* 폭이 좁으면 그 줄이 꺾이는 만큼 사진을 더 줄인다. 낮은 화면에서는 설명을 빼고 사진 자리를 가로로 넓게 써서, 단추와 결과가 다 들어온다 */
-@media (max-width:374px){.again{--low:416px}}
-@media (max-height:700px){.again .why,#again-from{display:none}.again{--low:345px}.news{--low:368px}.again .stage{aspect-ratio:auto;width:100%;height:calc(100svh - var(--low));min-height:196px}}
+@media (max-height:640px){.again .why,#again-from{display:none}}
 /* 손을 뗀 다음: 방금 정한 속도의 구성을 며칠에 다 쓰는지, 그리고 이 기기에 무엇이 남는지 */
 .next{margin:12px 0 0;border-top:2px solid var(--ink)}
 
-.items{display:grid;grid-template-columns:1.2fr 1fr 1fr 1.2fr;margin-top:8px;border:1px solid var(--line)}
+.items{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;margin-top:8px;border:1px solid var(--line)}
 .items button{min-height:44px;border-left:1px solid var(--line)}
 .items button:first-child{border-left:0}
 .items [aria-checked=true]{color:var(--ink);font-weight:700;box-shadow:inset 0 -3px 0 var(--water)}
 
 .result{margin-top:18px;border-top:2px solid var(--ink);padding-top:12px}
 .result:empty{display:none}
-.result>strong{font-size:19px;line-height:1.4;display:block}
+.result>strong{font-size:19px;line-height:1.4;display:block;letter-spacing:-.02em}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
 .act{min-height:44px;padding:0 14px;border:1.5px solid var(--ink);font-size:14px;font-weight:600;display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
 .act.on{background:var(--water);border-color:var(--water);color:#fff}
@@ -97,7 +101,7 @@ blockquote footer{margin-top:2px}
 /* 찾은 것: 답 한 편이 칸 하나. 세 줄의 칸 수가 같아서 물든 칸만 견주면 된다 */
 .count{list-style:none;margin:14px 0 8px;padding:0}
 .count li{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:end;margin:0 0 16px;font-size:15px;line-height:1.4}
-.count b{font-size:28px;line-height:1.1}
+.count b{font-size:28px;line-height:1.1;letter-spacing:-.03em}
 .count svg{grid-column:1/-1;display:block;width:100%;margin-top:6px}
 .count path{stroke:#cfd7dd;stroke-width:.78;stroke-dasharray:.78 .22}
 .count .yes{stroke:var(--ink)}
@@ -105,26 +109,15 @@ blockquote footer{margin-top:2px}
 .mine{margin-top:14px}
 .mine label{position:relative;cursor:pointer}
 .mine label:focus-within{outline:3px solid var(--water);outline-offset:2px}
-.mine input{position:absolute;inset:-1.5px;width:calc(100% + 3px);height:calc(100% + 3px);opacity:0;cursor:pointer}
+.mine input{position:absolute;left:-1.5px;top:-1.5px;width:calc(100% + 3px);height:calc(100% + 3px);opacity:0;border:0;padding:0;cursor:pointer}
 .mine-view{position:absolute;inset:0;background:var(--wet)}
 .mine-view img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
-@media (min-width:700px){.stage{width:min(100%,400px)}}
-@media (prefers-reduced-motion:reduce){.straws [aria-checked=true] i{animation:none}}
-/* @late */
-/* 손을 뗀 순간의 결과는 사진 자리 안에 뜬다. 여기부터 셋은 눌러 본 뒤에만 쓰여서 뒤에 둔다 */
-.verdict{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:3px solid var(--water);padding:10px 12px 12px;max-height:100%;overflow:auto}
-.verdict strong{display:block;text-wrap:balance;font-size:clamp(19px,5.4vw,23px);line-height:1.3;letter-spacing:-.03em}
-.verdict p{margin:4px 0 0;text-wrap:pretty;font-size:14px;line-height:1.45}
-.verdict .acts{margin-top:10px}
-.nb{white-space:nowrap}
-@media (max-width:340px){.verdict{padding:8px 10px 10px}.verdict p{font-size:13px}.verdict .act{flex:1 1 120px;padding:0 9px;line-height:1.3;text-align:left}}
-/* 참는 속도와 못 참는 속도 */
-.straws [data-ok=true]{color:var(--water);font-weight:700}
-.straws [data-ok=false]{text-decoration:line-through}
 /* 그리지 못하는 사진 형식은 물이 아래에서 차오른다 */
 .mine-view.raw{background:var(--water)}
 .mine-view.raw img{display:none}
-
+@media (min-width:700px){.stage{width:min(100%,400px)}}
+@media (prefers-reduced-motion:reduce){.straws [aria-checked=true] i{animation:none}}
+/* @late */
 .tier{border-top:1px solid var(--line);padding:14px 0 6px}
 .tier h3{margin:0;display:flex;gap:8px;align-items:center}
 .tier h3 i{display:inline-block;width:var(--d);height:18px;background:var(--water)}
